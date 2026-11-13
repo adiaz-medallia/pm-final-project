@@ -16,7 +16,7 @@
    - **Internal State:** Focused, fast.
    - **Pain Point Addressed:** Core jobs buried under legacy menus (BUG-2079).
 3. **Driver is notified**
-   - **User Action:** Sees "received" on the board -> no wrong turns, no calls.
+   - **User Action:** Sees "received" on the board -> no wrong turns, no side messages.
    - **Internal State:** Reassured, certain.
    - **Pain Point Addressed:** Reassignments take 8-15 min, no push (BUG-2044).
 4. **Status flows back**
