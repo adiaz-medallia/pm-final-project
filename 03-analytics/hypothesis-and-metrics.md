@@ -1,17 +1,37 @@
-# Hypothesis & Success Metrics
+# Hypothesis & Success Metrics (Module 3)
 
-> **Module 3 · ★ Deliverable 3.** Repo file `03-analytics/hypothesis-and-metrics.md` — part of your submission.
-> Do the lab in the **Module 3 · Exercise Guide** (linked from the Module 3 deck), then click **⬇ Download .md** — it saves as this exact file. Commit it here.
-> It feeds the **Problem, Value & Hypothesis** slide of your Module 6 final deck.
+## Pre-work · Hypothesis check
+- **Role, who you are solving for (from M2):** A Coordinator who coordinates routes and driver assignments in real time
+- **Goal, what this user is ultimately trying to achieve:** Reassign stops and see an accurate picture of the fleet, so drivers go to the right place the first time.
+- **Friction / moment of misery, the specific pain blocking their goal:** She reassigns a route and the driver doesn't see it for 10–15 minutes, by which point they've "driven the wrong way." Driver status on her dashboard lags up to an hour, showing delivered stops as "in progress." Her words: "I can't trust the board," and "We keep a WhatsApp group as the real system." So she runs live operations in WhatsApp, and RouteLogic becomes an after-the-fact record.
+- **Current workaround, the external tool or manual process they rely on (M2):** A WhatsApp group is the real system. She posts reassignments there, drivers confirm and report status by text, and she back-fills RouteLogic later or never. The problem hook also lists a GPS tracker website and a shared sheet.
+- **Problem Hook, your one-sentence framing of the business crisis (M1):** We must stop losing frontline usage, and our largest customer to a simpler competitor, by making the time-critical jobs fleet coordinators now handle outside the platform easy again within RouteLogic.
+- **Value Proposition, the outcome your initiative promised to deliver (M1):** For fleet coordinators, we will make RouteLogic the place where live operations actually happen: reassignments reach drivers immediately and the board always shows true status, so they stop running the fleet on WhatsApp. Advanced features stay available without slowing them down.
 
-## Finalized product hypothesis
+## Read your data snapshots
+- **Does the low adoption confirm your persona is burdened by tools they don't use? Note whether the low scheduling adoption (42%) for coordinators matches your M2 moment of misery.:** Only partly. Coordinators use their core tools heavily: the Live Dispatch Board (91%), Route Optimizer (85%) and Compliance Checklist (77%). The burden the M2 research describes is extra steps on core tasks, such as reassignments that take 10–15 minutes to reach drivers and a board that shows stale status. Low adoption of features like AI Predictive ETAs (23%) shows the product is wide, but not that unused features cause the burden.
 
-> Based on [qual + quant evidence], I believe that [solving X] for [persona] will result in [outcome], as measured by a [X%] change in [success metric]. I will protect [guardrail metric] and make a go/no-go decision after [decision window].
+  The scheduling adoption for coordinators does not match my M2 moment of misery, not directly. The M2 misery is about live reassignment and trust in the board, and shift scheduling appears nowhere in the M2 process steps or the journey map.
+- **Does the workflow data match the manual process or hack you documented in M2? Note whether the specific drop-offs or time gaps explain why your persona avoids the digital tool.:** Partly. The assignment step matches M2: 71% reach Route Optimizer, and after that 23 points drop before compliance, which fits the "reassign, then leave for WhatsApp and back-fill later or never" process. But the biggest time loss, compliance (+12 min), handoff (+7), and daily report (+7), is not in the M2 process at all, so the M2 manual process only covers part of the workflow.
 
-## Success metrics
+  The drop-offs and time gaps are consistent with avoidance but don't explain it. They show where people stop and where time goes, not whether they leave for WhatsApp or a paper form, or why they leave. Confirming avoidance needs off-platform usage data or interviews about those specific steps.
+- **Look at the CSAT heatmap. Which specific cell most directly maps to your persona's friction? Note how the NPS trend justifies the urgency of your M1 Problem Hook.:** Cells that map to my persona's friction: Coordinators x Core Dispatch is the cell for the board and reassignment work M2 interviews describe, but it scores 4.1 (Strong). That contradicts "I can't trust the board." The cell that maps to the quantitatively indicated friction is Coordinators x Compliance: 2.2 (Weak).
 
-| Metric | Type | Target | Why it matters |
-|---|---|---|---|
-| _North-star_ | | _____ | _____ |
-| _Leading indicator_ | | _____ | _____ |
-| _Guardrail_ | | _____ | _____ |
+  NPS and urgency: the snapshot reports a 30-point collapse from +18, which puts current NPS at −12; the urgency is strong. The other signals support urgency: time lost to workarounds rose from about 9 to 31 minutes per day (3.4x), and 4 of 5 accounts now cite complexity as the churn reason.
+
+  My M1 hook mentions one at-risk account; now it could be strengthened with these numbers.
+
+## Step 3 · Craft your hypothesis
+- **Qualitative evidence (from M2), quote the specific friction / moment of misery for your persona:** I reassign a route and the driver doesn't see it for ten, fifteen minutes. By then they've driven the wrong way. We keep a WhatsApp group as the real system. (No M2 interview covers compliance logging; interviewing coordinators about that step is a next step)
+- **Quantitative evidence (from M3), name the metric or data point that confirms the pain; cite the number:** Log Compliance Checks averages 14.6 min vs. a 3.0 min benchmark (+11.6 min, the largest single workflow gap). Only 48% of coordinators reach this step, a 23-point drop after Assign Routes (71%). Coordinator CSAT for Compliance is 2.2 (Weak), versus 4.1 for Core Dispatch. Coordinator NPS shows a 30-point collapse from +18 (current −12). Daily time lost to manual workarounds rose from ~9 to 31 min.
+- **Persona, role, goal, and the friction you confirmed in the reconciliation steps:** Coordinator. Goals: reassign stops with an accurate picture of the fleet, and complete the daily workflow in RouteLogic. Quantitatively indicated friction: the workflow breaks after route assignment; compliance logging is the largest measured gap (14.6 vs 3.0 min) and rates 2.2 (Weak) in coordinator CSAT, far below Core Dispatch (4.1). Not confirmed: the reassignment-latency friction from M2 has no measure in any snapshot.
+- **Problem you are solving, one sentence describing the specific friction this initiative removes:** The coordinator workflow breaks after route assignment: only 48% of coordinators reach the compliance logging step in RouteLogic, and the step takes 14.6 minutes against a 3-minute benchmark.
+- **Strategic outcome, what behaviour change do you expect, and how does it map to retention / revenue / churn?:** Behavior change: coordinators complete compliance logging in RouteLogic during the shift instead of skipping or deferring it.
+
+  Retention / revenue / churn link (hypothesis): reducing the 31 minutes of daily manual workaround time should feed NPS recovery and address the "complexity" churn reason cited by 4 of 5 accounts.
+
+  Out of scope for this bet: reassignment latency and board status lag, which depend on sync fixes (BUG-2044, BUG-2072) and come next.
+- **Primary success metric (initiative signal), the leading indicator that tells you the gap is closing:** Compliance logging completion rate among coordinators, from 48% to ≥ 65% (+17 pts). Secondary: median logging time from 14.6 to ≤ 7.3 min.
+- **Guardrail metric (product signal), the metric that must NOT drop; it protects your existing base:** Compliance audit pass rate (baseline to be measured before the pilot) and Assign Routes completion (71%) must not drop more than 3 points (proposed tolerance).
+- **Decision window, how much time or data before you scale, pivot, or kill? minimum threshold to proceed?:** 4-week pilot with coordinators, minimum 50 logged checks. Scale if completion reaches ≥ 65% and median time ≤ 7.3 min with guardrails holding. Pivot if both improve but miss targets (revisit the design). Kill if neither metric improves, or if audit pass rate or Assign Routes completion drops more than 3 points. If fewer than 50 checks are logged in 4 weeks, extend the pilot by 2 weeks; if the minimum is still not reached, treat low usage as a negative signal and kill.
+- **Draft your full hypothesis sentence, one to three sentences; quote the metric, name the persona, name the outcome:** Based on M2 coordinator interviews showing WhatsApp is "the real system" (none cover compliance yet), and M3 data showing the coordinator workflow breaks after route assignment (only 48% reach compliance logging in-app, at 14.6 min vs a 3-min benchmark, CSAT 2.2), I believe that streamlining compliance logging for coordinators will result in more coordinators completing compliance logging in RouteLogic, as measured by a +17-point increase in completion rate (48% → 65%). I will protect audit pass rate and route-assignment completion (71%), and will make a go/no-go decision after a 4-week pilot with at least 50 logged checks.
