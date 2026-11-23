@@ -22,6 +22,9 @@
   My M1 hook mentions one at-risk account; now it could be strengthened with these numbers.
 
 ## Step 3 · Craft your hypothesis
+
+**Pivot:** M1 framed the bet as live operations (reassignment speed and board trust). The M3 data points to compliance logging, so this hypothesis narrows to that and defers reassignment latency.
+
 - **Qualitative evidence (from M2), quote the specific friction / moment of misery for your persona:** I reassign a route and the driver doesn't see it for ten, fifteen minutes. By then they've driven the wrong way. We keep a WhatsApp group as the real system. (No M2 interview covers compliance logging; interviewing coordinators about that step is a next step)
 - **Quantitative evidence (from M3), name the metric or data point that confirms the pain; cite the number:** Log Compliance Checks averages 14.6 min vs. a 3.0 min benchmark (+11.6 min, the largest single workflow gap). Only 48% of coordinators reach this step, a 23-point drop after Assign Routes (71%). Coordinator CSAT for Compliance is 2.2 (Weak), versus 4.1 for Core Dispatch. Coordinator NPS shows a 30-point collapse from +18 (current −12). Daily time lost to manual workarounds rose from ~9 to 31 min.
 - **Persona, role, goal, and the friction you confirmed in the reconciliation steps:** Coordinator. Goals: reassign stops with an accurate picture of the fleet, and complete the daily workflow in RouteLogic. Quantitatively indicated friction: the workflow breaks after route assignment; compliance logging is the largest measured gap (14.6 vs 3.0 min) and rates 2.2 (Weak) in coordinator CSAT, far below Core Dispatch (4.1). Not confirmed: the reassignment-latency friction from M2 has no measure in any snapshot.
