@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteLogic Velocity · Now / Next / Later roadmap</title>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f5f7fa; --border: #d3d9e3; --text: #1b1e24; --muted: #4a5060;
+    --chip-bg: #e6ecf7; --chip-text: #1b3a7a; --accent: #1f4fb5; --card-open: #eef3fc;
+  }
+  [data-theme="dark"] {
+    --bg: #121418; --surface: #1b1f26; --border: #3a4150; --text: #e9ecf2; --muted: #b4bccb;
+    --chip-bg: #1f2a44; --chip-text: #c9d8ff; --accent: #8fb0ff; --card-open: #202838;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.45; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  button.theme { font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+  .mix { font-size: 14px; margin: 14px 0 22px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text); }
+  h2 { font-size: 16px; margin: 26px 0 10px; color: var(--accent); }
+  .lane { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer; }
+  .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .card.open { background: var(--card-open); }
+  .card h3 { font-size: 15px; margin: 0 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 12px; background: var(--chip-bg); color: var(--chip-text); border-radius: 999px; padding: 2px 9px; }
+  .detail { display: none; margin-top: 10px; font-size: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
+  .card.open .detail { display: block; }
+  .detail p { margin: 0 0 8px; }
+  .detail .label { font-weight: 600; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>RouteLogic Velocity · Now / Next / Later</h1>
+    <p class="sub">Generated from the scoring in <code>roadmap-prd-prototype.md</code>. Select a card to see its detail.</p>
+  </div>
+  <button class="theme" id="theme" type="button" aria-label="Switch between light and dark theme">Dark theme</button>
+</header>
+
+<div class="mix"><strong>Now lane mix (70 / 20 / 10):</strong> 100 / 0 / 0 actual. Both Now items are Core; no Adjacent or Explore item reaches Value 4–5.</div>
+
+<h2>Now</h2>
+<div class="lane" id="lane-now"></div>
+
+<h2>Next</h2>
+<div class="lane" id="lane-next"></div>
+
+<h2>Later</h2>
+<div class="lane" id="lane-later"></div>
+
+<h2>Cut List</h2>
+<table>
+  <thead><tr><th>ID</th><th>Feature</th><th>Reason</th></tr></thead>
+  <tbody id="cut-body"></tbody>
+</table>
+
+<script>
+const ITEMS = [
+  { id: "B6", lane: "now", name: "Driver Alert Notifications", value: 5, effort: 2, quadrant: "Quick Win", bucket: "70 Core",
+    rationale: "Directly shortens push delivery time (BUG-2044: 8–15 min with no push). This is the primary metric.",
+    metric: "Primary (M3): median time from reassignment sent to push delivered to the driver's device.",
+    ships: "Push alerts on route changes to pilot drivers in week 2, after the week-1 baseline is recorded.",
+    done: "Live for the 3 pilot accounts, and the median push delivery time is reported against the baseline." },
+  { id: "B1a", lane: "now", name: "One-Click Compliance Checklist (v1)", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core",
+    rationale: "Largest measured coordinator gap (14.6 vs 3.0 min; 48% reach the step). Serves the stated compliance goal; v1 is the first shippable slice of B1.",
+    metric: "Not the M3 primary metric. Compliance step time (14.6 min vs 3.0 min benchmark) and reach rate (48%).",
+    ships: "A pre-filled compliance form for the 3 pilot accounts, in week 2.",
+    done: "Live for those accounts, and the compliance step time is logged for the rest of the pilot." },
+  { id: "B1", lane: "next", name: "One-Click Compliance Checklist (full rollout)", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core",
+    rationale: "Full rollout once v1 shows the step time falling.",
+    metric: "Compliance step time and reach rate, as for B1a.",
+    scope: "Extend the v1 form to all coordinators in the pilot accounts once v1 shows the step time falling." },
+  { id: "B4", lane: "next", name: "Mobile-First Coordinator Dashboard", value: 4, effort: 4, quadrant: "Major Project", bucket: "70 Core",
+    rationale: "Protects the Assign Routes completion guardrail (71%); follows the Now work.",
+    metric: "Guardrail (M3): Assign Routes completion (71%) must not drop more than 3 points.",
+    scope: "Core dispatch, compliance and handoff in 2 taps, to protect the Assign Routes guardrail." },
+  { id: "B5", lane: "later", name: "Step Progress Indicator", value: 2, effort: 1, quadrant: "Fill-In", bucket: "70 Core",
+    rationale: "Helps visibility but does not move the primary metric. A distraction this quarter.",
+    metric: "No direct metric.",
+    outcome: "Coordinators can see where they are in the dispatch workflow.", source: "M2 journey map." },
+  { id: "B9", lane: "later", name: "Compliance Audit Trail Export", value: 3, effort: 2, quadrant: "Fill-In", bucket: "70 Core",
+    rationale: "Supports the audit pass-rate guardrail. The pilot does not need it in its first 4 weeks.",
+    metric: "Supports the audit pass-rate guardrail (baseline to be measured).",
+    outcome: "One-click PDF for regulatory audits.", source: "Legal/CS." },
+  { id: "B10", lane: "later", name: "In-App Coordinator Training", value: 2, effort: 2, quadrant: "Fill-In", bucket: "20 Adjacent",
+    rationale: "Onboarding for new coordinators. The repo has no evidence of new-coordinator churn.",
+    metric: "No direct metric.",
+    outcome: "Guided onboarding for new coordinators.", source: "CS." }
+];
+
+const CUT = [
+  { id: "B2", name: "Smart Daily Report Auto-Fill", reason: "Unproven AI capability; Value 3 at Effort 4. The daily report step is not in the M2 evidence." },
+  { id: "B3", name: "Shift Handoff Wizard", reason: "Value 3 at Effort 3. Saves time, but not on the primary metric or the compliance goal this quarter. Re-score next cycle." },
+  { id: "B7", name: "Contextual AI ETA Display", reason: "Value 2; no link to the metric or the persona's friction." },
+  { id: "B8", name: "Fleet Analytics Manager View", reason: "Value 2; for managers and executives, not the coordinator persona." }
+];
+
+function chips(item) {
+  return `<div class="chips">
+    <span class="chip">Value ${item.value}</span>
+    <span class="chip">Effort ${item.effort}</span>
+    <span class="chip">${item.quadrant}</span>
+    <span class="chip">${item.bucket}</span>
+  </div>`;
+}
+
+function detailHtml(item) {
+  let extra;
+  if (item.lane === "now") {
+    extra = `<p><span class="label">What ships and when:</span> ${item.ships}</p>
+             <p><span class="label">Done when:</span> ${item.done}</p>`;
+  } else if (item.lane === "next") {
+    extra = `<p><span class="label">Scope:</span> ${item.scope}</p>`;
+  } else {
+    extra = `<p><span class="label">Outcome:</span> ${item.outcome}</p>
+             <p><span class="label">Request from:</span> ${item.source}</p>`;
+  }
+  return `<p><span class="label">Rationale:</span> ${item.rationale}</p>
+          <p><span class="label">Metric link:</span> ${item.metric}</p>
+          ${extra}`;
+}
+
+function render(lane, containerId) {
+  const box = document.getElementById(containerId);
+  ITEMS.filter(i => i.lane === lane).forEach(item => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.tabIndex = 0;
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-expanded", "false");
+    card.innerHTML = `<h3>${item.id} · ${item.name}</h3>${chips(item)}<div class="detail">${detailHtml(item)}</div>`;
+    const toggle = () => {
+      const open = card.classList.toggle("open");
+      card.setAttribute("aria-expanded", String(open));
+    };
+    card.addEventListener("click", toggle);
+    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    box.appendChild(card);
+  });
+}
+
+render("now", "lane-now");
+render("next", "lane-next");
+render("later", "lane-later");
+
+document.getElementById("cut-body").innerHTML = CUT.map(c =>
+  `<tr><td>${c.id}</td><td>${c.name}</td><td>${c.reason}</td></tr>`).join("");
+
+const themeBtn = document.getElementById("theme");
+function applyTheme(t) {
+  document.documentElement.setAttribute("data-theme", t);
+  themeBtn.textContent = t === "dark" ? "Light theme" : "Dark theme";
+}
+themeBtn.addEventListener("click", () => {
+  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+});
+applyTheme(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
+</body>
+</html>
