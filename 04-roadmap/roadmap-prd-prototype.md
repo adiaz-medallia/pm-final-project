@@ -116,6 +116,7 @@ Coordinators keep the reassignment in RouteLogic as the record of what the drive
 | Coordinator sends a reassignment, driver's app is open | Push is still sent. The in-app changed-stops list updates. |
 | Driver's phone is locked or the app is closed | Push appears on the lock screen. Delivered timestamp is recorded. |
 | Driver's device is offline at send time | Push is queued by the provider. Coordinator sees "Pending," not a silent failure. |
+| Push is still undelivered 10 minutes after send (proposed timeout) | Coordinator sees "Not delivered: call driver." The failure is counted in the reported failure share, not dropped from the metric. |
 | Push provider returns a failure | Route change is saved. Coordinator sees "Not delivered: call driver." |
 | Coordinator tries to send with no driver selected | Send is blocked, and the driver picker is highlighted. |
 
