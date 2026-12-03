@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteLogic · Driver Alert Notifications (B6) prototype</title>
+<style>
+  :root {
+    --bg: #ffffff; --surface: #f5f7fa; --border: #d3d9e3; --text: #1b1e24; --muted: #4a5060;
+    --accent: #1f4fb5; --accent-text: #ffffff; --ok: #1e6b3a; --warn: #8a4b00; --field: #ffffff;
+  }
+  [data-theme="dark"] {
+    --bg: #121418; --surface: #1b1f26; --border: #3a4150; --text: #e9ecf2; --muted: #b4bccb;
+    --accent: #8fb0ff; --accent-text: #0d1220; --ok: #7fd39b; --warn: #f5c179; --field: #121418;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.45; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 10px; color: var(--accent); }
+  p { margin: 0 0 8px; }
+  .sub { color: var(--muted); font-size: 14px; margin: 0; }
+  button { font: inherit; font-size: 14px; border-radius: 8px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  select, input { font: inherit; font-size: 14px; color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  label { font-size: 14px; color: var(--muted); }
+  .phone { background: var(--bg); border: 2px solid var(--border); border-radius: 22px; padding: 14px; min-height: 180px; }
+  .banner { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; display: none; }
+  .banner.show { display: block; }
+  .banner strong { display: block; margin-bottom: 2px; }
+  .status { font-size: 14px; }
+  .status li { margin: 4px 0; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 12px; }
+  .error { color: var(--warn); font-size: 14px; min-height: 20px; }
+  ul { margin: 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Driver Alert Notifications (B6) · Prototype</h1>
+    <p class="sub">Core flow: a coordinator's reassignment reaches the driver's lock screen at once. Demo clock, not a measurement.</p>
+  </div>
+  <button id="theme" type="button" aria-label="Switch between light and dark theme">Dark theme</button>
+</header>
+
+<div class="grid">
+
+  <section class="panel" aria-labelledby="s1">
+    <h2 id="s1">1 · Coordinator: reassign sheet</h2>
+    <div class="row">
+      <label for="driver">Driver (required)</label>
+      <select id="driver">
+        <option value="">Select a driver</option>
+        <option value="Driver A">Driver A</option>
+        <option value="Driver B">Driver B</option>
+        <option value="Driver C">Driver C</option>
+      </select>
+    </div>
+    <div class="row">
+      <label for="added">Stops added</label>
+      <input id="added" type="number" min="0" value="2" style="width:90px">
+      <label for="removed">Stops removed</label>
+      <input id="removed" type="number" min="0" value="1" style="width:90px">
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="offline"> Driver device offline at send</label>
+    </div>
+    <div class="row">
+      <button class="primary" id="send" type="button">Send reassignment</button>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <p class="error" id="error" role="alert"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="s2">
+    <h2 id="s2">2 · Driver device (lock screen)</h2>
+    <div class="phone" aria-live="polite">
+      <div class="banner" id="banner">
+        <strong>RouteLogic</strong>
+        <span id="bannerText"></span>
+        <div class="row" style="margin:6px 0 0"><button type="button" id="open">Open route</button></div>
+      </div>
+      <p class="note" id="phoneIdle">No alert yet.</p>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="ack" type="button" disabled>Acknowledge (Should)</button>
+    </div>
+    <p class="note" id="ackText"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="s3">
+    <h2 id="s3">3 · Coordinator: delivery status</h2>
+    <ul class="status" id="status">
+      <li>Nothing sent yet.</li>
+    </ul>
+    <p class="note">Today (WhatsApp, no push): 10–15 min to the driver (BUG-2044). The demo below assumes the push is delivered in about 1 second.</p>
+  </section>
+
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  let timer = null;
+  let sentAt = 0;
+
+  function fmt(ms) { return (ms / 1000).toFixed(1) + " s"; }
+
+  function setStatus(lines) {
+    $("status").innerHTML = lines.map(l => `<li>${l}</li>`).join("");
+  }
+
+  $("send").addEventListener("click", () => {
+    const driver = $("driver").value;
+    if (!driver) {
+      $("error").textContent = "Select a driver before sending. Send is blocked with no driver.";
+      $("driver").focus();
+      return;
+    }
+    $("error").textContent = "";
+    const added = Number($("added").value) || 0;
+    const removed = Number($("removed").value) || 0;
+    const changed = added + removed;
+    sentAt = Date.now();
+    clearTimeout(timer);
+    $("ackText").textContent = "";
+    $("ack").disabled = true;
+    setStatus([
+      `Sent to ${driver} at ${new Date(sentAt).toLocaleTimeString()}`,
+      `Route change saved (${added} added, ${removed} removed)`,
+      `Push status: <span class="warn">Pending</span>`
+    ]);
+    $("banner").classList.remove("show");
+    $("phoneIdle").style.display = "block";
+    $("phoneIdle").textContent = "Waiting for the push to reach the lock screen...";
+
+    if ($("offline").checked) {
+      timer = setTimeout(() => {
+        setStatus([
+          `Sent to ${driver} at ${new Date(sentAt).toLocaleTimeString()}`,
+          `Route change saved (${added} added, ${removed} removed)`,
+          `<span class="warn">Not delivered: call driver</span>`
+        ]);
+        $("phoneIdle").textContent = "Device offline. No alert delivered.";
+      }, 3000);
+      return;
+    }
+
+    timer = setTimeout(() => {
+      const elapsed = Date.now() - sentAt;
+      $("bannerText").textContent = `Route changed: ${changed} stops reassigned`;
+      $("banner").classList.add("show");
+      $("phoneIdle").style.display = "none";
+      $("ack").disabled = false;
+      setStatus([
+        `Sent to ${driver} at ${new Date(sentAt).toLocaleTimeString()}`,
+        `Route change saved (${added} added, ${removed} removed)`,
+        `Delivered in <span class="ok">${fmt(elapsed)}</span> (demo clock; today: 10–15 min)`
+      ]);
+    }, 1000);
+  });
+
+  $("ack").addEventListener("click", () => {
+    $("ackText").textContent = "Driver acknowledged. Acknowledgment is Should, outside the primary metric.";
+  });
+
+  $("open").addEventListener("click", () => {
+    $("ackText").textContent = "Route opened on the driver's device. The change is visible without a call.";
+  });
+
+  $("reset").addEventListener("click", () => {
+    clearTimeout(timer);
+    $("driver").value = "";
+    $("error").textContent = "";
+    $("banner").classList.remove("show");
+    $("phoneIdle").style.display = "block";
+    $("phoneIdle").textContent = "No alert yet.";
+    $("ack").disabled = true;
+    $("ackText").textContent = "";
+    setStatus(["Nothing sent yet."]);
+  });
+
+  const themeBtn = $("theme");
+  function applyTheme(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    themeBtn.textContent = t === "dark" ? "Light theme" : "Dark theme";
+  }
+  themeBtn.addEventListener("click", () => {
+    applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  });
+  applyTheme(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+</script>
+</body>
+</html>

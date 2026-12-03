@@ -70,12 +70,85 @@ Backlog mix (all 10 items): **80 Core / 10 Adjacent / 10 Explore**. Core: B1, B3
 
 ## PRD snippets
 
-_The key elements of your simplified PRD._
+**Driver Alert Notifications (B6)** · Author: Me · Status: Draft · Target: High-Fidelity Prototype
 
-_____
+### 1. The big picture
+
+**Vision:** When a coordinator reassigns a route, the driver knows before they drive the wrong way.
+
+**Press release.** RouteLogic now pushes a reassignment to the driver's phone the moment the coordinator sends it, even when the app is closed or the phone is locked. Today a reassignment takes 8–15 minutes to reach the driver, and drivers act on stale routes. Coordinators have been running the fleet in a WhatsApp group because of it.
+
+Coordinators keep the reassignment in RouteLogic as the record of what the driver was told. Each pilot team can see, in the same screen, whether the push was delivered and how long it took. The pilot measures whether that median falls from its week-1 baseline.
+
+**Success metrics**
+- **Primary:** median time from reassignment sent to push delivered to the driver's device. Baseline measured in week 1 of the pilot; proposed target a 90% reduction.
+- **Guardrail:** Assign Routes completion (71%) must not drop more than 3 points (below 68%).
+
+### 2. The details
+
+**User stories**
+
+1. **As a coordinator**, I want my reassignment pushed to the driver the moment I send it, **so that** the driver doesn't drive the wrong way for 10–15 minutes.
+   - *Acceptance:* the push is sent on the send action with no batching. The server records a sent timestamp and a delivered timestamp for each push.
+2. **As a driver** with the app closed or my phone locked, I want the reassignment to reach my lock screen, **so that** I see the change without opening RouteLogic.
+   - *Acceptance:* the push is delivered and shown on the lock screen with the app closed.
+3. **As a driver** who gets a reassignment (Should), I want the alert to name what changed, **so that** I can act without calling the coordinator.
+   - *Acceptance:* the push text names the number of stops changed. The text is filled from route data only, with no free-text generation.
+
+**Screens to build (exactly 3)**
+
+1. **Entry point: coordinator reassign sheet (Assign Routes).** Elements: driver picker (required), route summary (stops added and removed), "Send reassignment" primary button, "Cancel" secondary button.
+2. **Feature core: driver device.** Elements: lock-screen push banner ("Route changed: 3 stops reassigned"), "Open route" action, in-app changed-stops list, "Acknowledge" button (Should).
+3. **Success/confirmation: coordinator status.** Elements: delivery status per driver (Sent → Delivered, with timestamps), the elapsed time from send to delivery, and a "Not delivered: call driver" state.
+
+**Functional requirements (measurable)**
+
+1. Every reassignment send triggers one push to the assigned driver's device within 5 seconds of the send action (proposed target). No batching or scheduled digest.
+2. The push is delivered with the driver's app closed or phone locked.
+3. The server records a sent timestamp and a delivered timestamp for every push, so the primary metric can be computed.
+4. The route change is saved even if the push fails. A failed push never blocks the reassignment.
+5. Each reassignment sends exactly one push. A retry does not create a duplicate for the same send.
+
+**Smart behaviors (If → Then)**
+
+| Situation | Outcome |
+|---|---|
+| Coordinator sends a reassignment, driver's app is open | Push is still sent. The in-app changed-stops list updates. |
+| Driver's phone is locked or the app is closed | Push appears on the lock screen. Delivered timestamp is recorded. |
+| Driver's device is offline at send time | Push is queued by the provider. Coordinator sees "Pending," not a silent failure. |
+| Push provider returns a failure | Route change is saved. Coordinator sees "Not delivered: call driver." |
+| Coordinator tries to send with no driver selected | Send is blocked, and the driver picker is highlighted. |
+
+**Technical constraints (what not to build)**
+- No external APIs beyond the push provider already in use.
+- No login, and no new account or permission flow for drivers.
+- Prototype: `useState` only, with no network calls.
+- No compliance-flag alerts and no new driver accept/decline flow in this build.
+
+### 3. The logistics
+
+**Features out (from Won't have)**
+- Compliance-flag alerts (B6's second trigger).
+- Dashboard status lag (BUG-2072).
+- Platforms the pilot accounts don't use (confirm the device mix).
+
+**Edge cases**
+- **Driver has not allowed notifications.** The coordinator sees "Not deliverable: call driver." No silent failure.
+- **Push delivered, driver ignores it.** The primary metric still counts it as delivered. The Should acknowledgment is the check on this.
+- **Wrong driver selected.** The reassign sheet shows the driver name and route before sending. Send is blocked with no driver.
+- **Safety guard (no AI in this feature).** Push copy is templated from route data. The driver never receives generated text.
+
+**Decision log (scope-protecting choices)**
+1. **Push on every reassignment, with no batching.** Batching would recreate the 8–15 minute delay this feature exists to remove.
+2. **Delivery counts as the metric; acknowledgment stays Should.** That keeps the primary metric measurable in week 1 without waiting for driver behavior.
+
+**Evals (three targets)**
+1. **Primary:** median time from send to push delivered falls 90% from the week-1 baseline (proposed).
+2. **Guardrail:** Assign Routes completion stays at or above 68% (71% minus 3 points).
+3. **Safety trigger:** zero reassignments saved without a driver named. Any occurrence is a blocker.
 
 ## Wireframes / prototype
 
 _A visual or interactive model of your proposed solution._
 
-_[screenshot or link to your prototype]_
+Clickable prototype: [prototype.html](prototype.html). It demonstrates the core fix: a reassignment sent from the coordinator's sheet reaches the driver's lock screen at once, compared with the 10–15 minute delay today. The timer is a demo clock, not a measurement.
