@@ -22,6 +22,7 @@
   .mix { font-size: 14px; margin: 14px 0 22px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text); }
   h2 { font-size: 16px; margin: 26px 0 10px; color: var(--accent); }
   .lane { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .note { font-size: 14px; color: var(--muted); margin: 12px 0 0; padding: 10px 12px; border: 1px dashed var(--border); border-radius: 8px; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; cursor: pointer; }
   .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .card.open { background: var(--card-open); }
@@ -46,10 +47,11 @@
   <button class="theme" id="theme" type="button" aria-label="Switch between light and dark theme">Dark theme</button>
 </header>
 
-<div class="mix"><strong>Now lane mix (70 / 20 / 10):</strong> 100 / 0 / 0 actual. Both Now items are Core; no Adjacent or Explore item reaches Value 4–5.</div>
+<div class="mix"><strong>Now lane mix (70 / 20 / 10):</strong> 100 / 0 / 0 actual. Both Now items are Core; no Adjacent or Explore item reaches Value 4–5. Backlog: 80 / 10 / 10; Core is now above the 70% target.</div>
 
 <h2>Now</h2>
 <div class="lane" id="lane-now"></div>
+<p class="note"><strong>Enabling work (not a backlog item; one engineer, week 1):</strong> log server timestamps for reassignment sent and push delivered, plus route-change errors and Assign Routes completion, for the 3 pilot accounts. Done before B6 goes live.</p>
 
 <h2>Next</h2>
 <div class="lane" id="lane-next"></div>
@@ -66,42 +68,42 @@
 <script>
 const ITEMS = [
   { id: "B6", lane: "now", name: "Driver Alert Notifications", value: 5, effort: 2, quadrant: "Quick Win", bucket: "70 Core",
-    rationale: "Directly shortens push delivery time (BUG-2044: 8–15 min with no push). This is the primary metric.",
+    rationale: "Directly shortens push delivery time (BUG-2044: 8–15 min with no push). The only item that moves the primary metric.",
     metric: "Primary (M3): median time from reassignment sent to push delivered to the driver's device.",
-    ships: "Push alerts on route changes to pilot drivers in week 2, after the week-1 baseline is recorded.",
+    ships: "Push alerts on route changes to the 3 pilot drivers, in week 2.",
     done: "Live for the 3 pilot accounts, and the median push delivery time is reported against the baseline." },
-  { id: "B1a", lane: "now", name: "One-Click Compliance Checklist (v1)", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core",
-    rationale: "Largest measured coordinator gap (14.6 vs 3.0 min; 48% reach the step). Serves the stated compliance goal; v1 is the first shippable slice of B1.",
+  { id: "B1a", lane: "now", name: "Compliance step-time measurement (v1 of B1)", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core",
+    rationale: "Largest measured compliance gap (14.6 vs 3.0 min; 48% reach the step). Serves the stated compliance goal; does not move the primary metric.",
     metric: "Not the M3 primary metric. Compliance step time (14.6 min vs 3.0 min benchmark) and reach rate (48%).",
-    ships: "A pre-filled compliance form for the 3 pilot accounts, in week 2.",
-    done: "Live for those accounts, and the compliance step time is logged for the rest of the pilot." },
+    ships: "The compliance step time logged for the 3 pilot accounts, in weeks 1–2, with no form yet.",
+    done: "A baseline exists, so the B1 form can be scoped against it." },
   { id: "B1", lane: "next", name: "One-Click Compliance Checklist (full rollout)", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core",
-    rationale: "Full rollout once v1 shows the step time falling.",
+    rationale: "Builds the form once the v1 baseline shows the step time is worth fixing.",
     metric: "Compliance step time and reach rate, as for B1a.",
-    scope: "Extend the v1 form to all coordinators in the pilot accounts once v1 shows the step time falling." },
+    scope: "A pre-filled form for the 3 pilot accounts, once B1a's baseline shows the step time is worth fixing." },
   { id: "B4", lane: "next", name: "Mobile-First Coordinator Dashboard", value: 4, effort: 4, quadrant: "Major Project", bucket: "70 Core",
-    rationale: "Protects the Assign Routes completion guardrail (71%); follows the Now work.",
+    rationale: "Protects the Assign Routes completion guardrail (71%). Does not move the primary metric.",
     metric: "Guardrail (M3): Assign Routes completion (71%) must not drop more than 3 points.",
-    scope: "Core dispatch, compliance and handoff in 2 taps, to protect the Assign Routes guardrail." },
+    scope: "Core dispatch, compliance, and handoff in 2 taps, to protect the Assign Routes guardrail." },
   { id: "B5", lane: "later", name: "Step Progress Indicator", value: 2, effort: 1, quadrant: "Fill-In", bucket: "70 Core",
     rationale: "Helps visibility but does not move the primary metric. A distraction this quarter.",
     metric: "No direct metric.",
     outcome: "Coordinators can see where they are in the dispatch workflow.", source: "M2 journey map." },
   { id: "B9", lane: "later", name: "Compliance Audit Trail Export", value: 3, effort: 2, quadrant: "Fill-In", bucket: "70 Core",
-    rationale: "Supports the audit pass-rate guardrail. The pilot does not need it in its first 4 weeks.",
-    metric: "Supports the audit pass-rate guardrail (baseline to be measured).",
-    outcome: "One-click PDF for regulatory audits.", source: "Legal/CS." },
-  { id: "B10", lane: "later", name: "In-App Coordinator Training", value: 2, effort: 2, quadrant: "Fill-In", bucket: "20 Adjacent",
+    rationale: "Serves regulatory audits, which the compliance-friction goal does not require in the pilot's first 4 weeks.",
+    metric: "No direct metric.",
+    outcome: "One-click PDF for regulatory audits.", source: "Legal/CS (unverified)." },
+  { id: "B10", lane: "later", name: "In-App Coordinator Training", value: 2, effort: 2, quadrant: "Fill-In", bucket: "70 Core",
     rationale: "Onboarding for new coordinators. The repo has no evidence of new-coordinator churn.",
     metric: "No direct metric.",
-    outcome: "Guided onboarding for new coordinators.", source: "CS." }
+    outcome: "Guided onboarding for new coordinators.", source: "CS (unverified)." }
 ];
 
 const CUT = [
-  { id: "B2", name: "Smart Daily Report Auto-Fill", reason: "Unproven AI capability; Value 3 at Effort 4. The daily report step is not in the M2 evidence." },
-  { id: "B3", name: "Shift Handoff Wizard", reason: "Value 3 at Effort 3. Saves time, but not on the primary metric or the compliance goal this quarter. Re-score next cycle." },
-  { id: "B7", name: "Contextual AI ETA Display", reason: "Value 2; no link to the metric or the persona's friction." },
-  { id: "B8", name: "Fleet Analytics Manager View", reason: "Value 2; for managers and executives, not the coordinator persona." }
+  { id: "B3", name: "Shift Handoff Wizard", reason: "Time Sinker (Value 3, Effort 3). Saves ~6.8 min/day, but not on the primary metric. The \"no\": no new handoff flow in this pilot." },
+  { id: "B2", name: "Smart Daily Report Auto-Fill", reason: "Time Sinker (Value 3, Effort 4). The daily report costs +7 min (M3), but the AI approach is unproven and not on the primary metric. The \"no\": no AI-generated reports this pilot." },
+  { id: "B7", name: "Contextual AI ETA Display", reason: "Time Sinker (Value 2, Effort 3). Existing feature with low adoption (11% in the brief, 23% in M3), and no link to the primary metric. The \"no\": no new AI features this pilot." },
+  { id: "B8", name: "Fleet Analytics Manager View", reason: "Time Sinker (Value 2, Effort 4). Built for managers and executives, not the coordinator persona. The \"no\": no executive dashboards this quarter." }
 ];
 
 function chips(item) {
