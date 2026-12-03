@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteLogic Velocity · Reassignment flow (concept prototype)</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; margin: 0; padding: 24px; background: #f4f5f7; color: #1d1f23; }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .note { font-size: 13px; color: #5b6170; margin: 0 0 20px; }
+  .row { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
+  .screen { background: #fff; border: 1px solid #d6d9e0; border-radius: 12px; width: 300px; padding: 16px; box-sizing: border-box; }
+  .screen h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: #5b6170; margin: 0 0 12px; }
+  .stop { border: 1px solid #e3e6ec; border-radius: 8px; padding: 10px; margin-bottom: 8px; font-size: 14px; }
+  .stop.changed { border-color: #2f6fed; background: #eef4ff; }
+  .status { font-size: 12px; margin-top: 4px; color: #5b6170; }
+  .status.ok { color: #1b7f3b; font-weight: 600; }
+  button { font: inherit; font-size: 14px; border: 0; border-radius: 8px; padding: 9px 12px; background: #2f6fed; color: #fff; cursor: pointer; width: 100%; margin-top: 6px; }
+  button:disabled { background: #b8c2d6; cursor: default; }
+  .push { background: #1d1f23; color: #fff; border-radius: 12px; padding: 12px; font-size: 13px; margin-bottom: 10px; display: none; }
+  .push.show { display: block; }
+  .log { margin-top: 18px; font-size: 13px; color: #3c4150; min-height: 20px; }
+</style>
+</head>
+<body>
+<h1>Reassignment flow · concept prototype</h1>
+<p class="note">Clickable concept for the Module 4 "Now" item (BUG-2044). Not built on the real product. Timer values are illustrative, not measured.</p>
+
+<div class="row">
+  <div class="screen">
+    <h2>1 · Coordinator board</h2>
+    <div class="stop" id="stop-a">Stop 14 · Riverside Depot<div class="status" id="status-a">Assigned to Driver 07</div></div>
+    <div class="stop" id="stop-b">Stop 15 · Harbor Pickup<div class="status">Assigned to Driver 03</div></div>
+    <button id="btn-reassign">Reassign Stop 14 → Driver 12</button>
+    <div class="status" id="timer" style="margin-top:8px"></div>
+  </div>
+
+  <div class="screen">
+    <h2>2 · Driver 12 phone</h2>
+    <div class="push" id="push">RouteLogic · New stop assigned: Stop 14, Riverside Depot</div>
+    <div class="stop" id="driver-list">Route 12<div class="status">Stops: 6 · Next: Stop 9</div></div>
+    <button id="btn-ack" disabled>Acknowledge new stop</button>
+  </div>
+
+  <div class="screen">
+    <h2>3 · Coordinator board (after)</h2>
+    <div class="stop" id="after-a">Stop 14 · Riverside Depot<div class="status" id="after-status">Waiting for driver</div></div>
+    <div class="stop">Stop 15 · Harbor Pickup<div class="status">Assigned to Driver 03</div></div>
+  </div>
+</div>
+
+<div class="log" id="log">Click "Reassign" to start.</div>
+
+<script>
+  const btnReassign = document.getElementById('btn-reassign');
+  const btnAck = document.getElementById('btn-ack');
+  const push = document.getElementById('push');
+  const log = document.getElementById('log');
+  const timer = document.getElementById('timer');
+  const afterStatus = document.getElementById('after-status');
+  const statusA = document.getElementById('status-a');
+  const driverList = document.getElementById('driver-list');
+  const stopA = document.getElementById('stop-a');
+  let start = null;
+
+  btnReassign.addEventListener('click', () => {
+    start = Date.now();
+    statusA.textContent = 'Sent to Driver 12 · waiting for acknowledgment';
+    statusA.className = 'status';
+    stopA.classList.add('changed');
+    btnReassign.disabled = true;
+    push.classList.add('show');
+    btnAck.disabled = false;
+    afterStatus.textContent = 'Sent, waiting for driver';
+    log.textContent = 'Push notification sent to Driver 12 (no WhatsApp needed).';
+  });
+
+  btnAck.addEventListener('click', () => {
+    const secs = ((Date.now() - start) / 1000).toFixed(1);
+    btnAck.disabled = true;
+    driverList.innerHTML = 'Route 12<div class="status">Stops: 7 · Next: Stop 14</div>';
+    statusA.textContent = 'Driver 12 acknowledged';
+    statusA.className = 'status ok';
+    afterStatus.textContent = 'Driver 12 acknowledged';
+    afterStatus.className = 'status ok';
+    timer.textContent = 'Time from send to acknowledgment: ' + secs + ' s (demo clock)';
+    log.textContent = 'Board updated. The coordinator no longer needs to confirm by text.';
+  });
+</script>
+</body>
+</html>
