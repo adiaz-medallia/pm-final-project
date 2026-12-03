@@ -6,9 +6,9 @@
 
 ## Responses
 
-- **The "Now" feature I'm scoping (name + one-line core description):** _(not filled in)_
-- **My finalized Must-Haves (after overriding the AI):** _(not filled in)_
-- **What I demoted from Must → Should/Won't, and why:** _(not filled in)_
-- **One thing my PRD makes explicit that a vague brief would have missed:** _(not filled in)_
-- **Where the prototype revealed a gap in my PRD logic (what I updated):** _(not filled in)_
-- **My shareable prototype URL:** _(not filled in)_
+- **The "Now" feature I'm scoping (name + one-line core description):** Driver Alert Notifications (B6). A coordinator's reassignment is pushed to the driver's device the moment it's sent, including when the app is closed or the phone is locked.
+- **My finalized Must-Haves (after overriding the AI):** (1) The push fires immediately when a coordinator sends a reassignment, with no batching. (2) The push reaches the driver when the app is closed or the phone is locked.
+- **What I demoted from Must → Should/Won't, and why:** The alert naming what changed, driver acknowledgment, and retry on failed delivery. Removing any of them still lets the driver see the change, which is what the primary metric measures.
+- **One thing my PRD makes explicit that a vague brief would have missed:** The decision rule. It sets the scale, pivot, and kill thresholds.
+- **Where the prototype revealed a gap in my PRD logic (what I updated):** Add a timeout rule. The PRD said an offline driver's push is "queued by the provider" and the coordinator sees "Pending," but it never said how long "Pending" lasts or when it becomes "Not delivered." I added a 10-minute timeout (proposed) to the PRD's Smart Behaviors.
+- **My shareable prototype URL:** https://github.com/adiaz-medallia/pm-final-project/blob/main/04-roadmap/prototype.html
