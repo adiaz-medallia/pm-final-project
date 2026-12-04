@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RouteLogic · Driver Alert Notifications (B6) prototype</title>
+<title>RouteLogic · One-Click Compliance Checklist v1 (B1a) prototype</title>
 <style>
   :root {
     --bg: #ffffff; --surface: #f5f7fa; --border: #d3d9e3; --text: #1b1e24; --muted: #4a5060;
     --accent: #1f4fb5; --accent-text: #ffffff; --ok: #1e6b3a; --warn: #8a4b00; --field: #ffffff;
+    --disabled: #e4e8ef; --disabled-text: #4a5060;
   }
   [data-theme="dark"] {
     --bg: #121418; --surface: #1b1f26; --border: #3a4150; --text: #e9ecf2; --muted: #b4bccb;
     --accent: #8fb0ff; --accent-text: #0d1220; --ok: #7fd39b; --warn: #f5c179; --field: #121418;
+    --disabled: #222833; --disabled-text: #b4bccb;
   }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.45; }
@@ -22,30 +24,42 @@
   .sub { color: var(--muted); font-size: 14px; margin: 0; }
   button { font: inherit; font-size: 14px; border-radius: 8px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
   button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
-  button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  select, input { font: inherit; font-size: 14px; color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
-  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  button:disabled { background: var(--disabled); color: var(--disabled-text); border-color: var(--border); cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  input[type="text"], select, textarea { font: inherit; font-size: 14px; color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
+  textarea { width: 100%; min-height: 60px; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
   .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .panel.locked { opacity: 1; }
   .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
-  label { font-size: 14px; color: var(--muted); }
-  .phone { background: var(--bg); border: 2px solid var(--border); border-radius: 22px; padding: 14px; min-height: 180px; }
-  .banner { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; display: none; }
-  .banner.show { display: block; }
-  .banner strong { display: block; margin-bottom: 2px; }
-  .status { font-size: 14px; }
+  .steps { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+  .steps li { font-size: 14px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg); }
+  .steps li.done { color: var(--ok); font-weight: 600; }
+  .steps li.next { border-color: var(--accent); font-weight: 600; }
+  .check { padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; margin: 8px 0; }
+  .check.blocked { border-color: var(--warn); }
+  .check .name { font-weight: 600; }
+  .check .meta { font-size: 13px; color: var(--muted); }
+  .tag { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 1px 9px; border: 1px solid currentColor; margin-top: 4px; }
+  .tag.ok { color: var(--ok); }
+  .tag.warn { color: var(--warn); }
+  .tag.muted { color: var(--muted); }
+  .list { max-height: 300px; overflow-y: auto; padding-right: 4px; border-radius: 8px; }
+  .hint { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .status { font-size: 14px; margin: 0; padding-left: 18px; }
   .status li { margin: 4px 0; }
   .ok { color: var(--ok); font-weight: 600; }
   .warn { color: var(--warn); font-weight: 600; }
   .note { font-size: 13px; color: var(--muted); margin-top: 12px; }
-  .error { color: var(--warn); font-size: 14px; min-height: 20px; }
-  ul { margin: 0; padding-left: 18px; }
+  .error { color: var(--warn); font-size: 14px; min-height: 20px; margin: 6px 0 0; }
+  .small { font-size: 13px; }
 </style>
 </head>
 <body>
 <header>
   <div>
-    <h1>Driver Alert Notifications (B6) · Prototype</h1>
-    <p class="sub">Core flow: a coordinator's reassignment reaches the driver's lock screen at once. Demo clock, not a measurement.</p>
+    <h1>One-Click Compliance Checklist v1 (B1a) · Prototype</h1>
+    <p class="sub">Core flow: from Assign Routes, the coordinator logs compliance checks on one screen. No check is confirmed blind, and nothing is filled in by guesswork. Demo clock, not a measurement.</p>
   </div>
   <button id="theme" type="button" aria-label="Switch between light and dark theme">Dark theme</button>
 </header>
@@ -53,138 +67,262 @@
 <div class="grid">
 
   <section class="panel" aria-labelledby="s1">
-    <h2 id="s1">1 · Coordinator: reassign sheet</h2>
+    <h2 id="s1">1 · Entry: Assign Routes</h2>
+    <ol class="steps" aria-label="Dispatch workflow">
+      <li class="done">Assign Routes · complete (12 routes today)</li>
+      <li class="next">Log compliance checks · next step</li>
+      <li>Hand off · later</li>
+    </ol>
+    <p class="small">Today: 71% reach Assign Routes; 48% reach the compliance step. The 23-point drop is at this handoff.</p>
     <div class="row">
-      <label for="driver">Driver (required)</label>
-      <select id="driver">
-        <option value="">Select a driver</option>
-        <option value="Driver A">Driver A</option>
-        <option value="Driver B">Driver B</option>
-        <option value="Driver C">Driver C</option>
-      </select>
+      <button class="primary" id="open" type="button">Log compliance checks</button>
     </div>
+  </section>
+
+  <section class="panel" aria-labelledby="s2">
+    <h2 id="s2">2 · Compliance checklist (regional fleet)</h2>
+    <p class="small" id="lockMsg">Open the checklist from step 1.</p>
+
+    <div class="list" id="checks" tabindex="0" aria-label="Compliance checks, scroll to see every check"></div>
+    <p class="hint" id="seenHint"></p>
+
     <div class="row">
-      <label for="added">Stops added</label>
-      <input id="added" type="number" min="0" value="2" style="width:90px">
-      <label for="removed">Stops removed</label>
-      <input id="removed" type="number" min="0" value="1" style="width:90px">
-    </div>
-    <div class="row">
-      <label><input type="checkbox" id="offline"> Driver device offline at send</label>
-    </div>
-    <div class="row">
-      <button class="primary" id="send" type="button">Send reassignment</button>
-      <button id="reset" type="button">Reset</button>
+      <button id="confirmAll" type="button" disabled>Confirm All</button>
+      <button id="save" type="button" disabled>Save draft</button>
+      <button class="primary" id="submit" type="button" disabled>Submit log</button>
     </div>
     <p class="error" id="error" role="alert"></p>
   </section>
 
-  <section class="panel" aria-labelledby="s2">
-    <h2 id="s2">2 · Driver device (lock screen)</h2>
-    <div class="phone" aria-live="polite">
-      <div class="banner" id="banner">
-        <strong>RouteLogic</strong>
-        <span id="bannerText"></span>
-        <div class="row" style="margin:6px 0 0"><button type="button" id="open">Open route</button></div>
-      </div>
-      <p class="note" id="phoneIdle">No alert yet.</p>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <button id="ack" type="button" disabled>Acknowledge (Should)</button>
-    </div>
-    <p class="note" id="ackText"></p>
-  </section>
-
   <section class="panel" aria-labelledby="s3">
-    <h2 id="s3">3 · Coordinator: delivery status</h2>
-    <ul class="status" id="status">
-      <li>Nothing sent yet.</li>
+    <h2 id="s3">3 · Confirmation and daily status</h2>
+    <ul class="status" id="status" aria-live="polite">
+      <li>Compliance: not started</li>
     </ul>
-    <p class="note">Today (WhatsApp, no push): 10–15 min to the driver (BUG-2044). The demo below assumes the push is delivered in about 1 second.</p>
+    <div class="row">
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <p class="note">Benchmarks: today's median step time is 14.6 min against a 3-min benchmark. Target: ≤7.3 min and ≥65% completion. The timer here is a demo clock.</p>
   </section>
 
 </div>
 
 <script>
   const $ = id => document.getElementById(id);
-  let timer = null;
-  let sentAt = 0;
 
-  function fmt(ms) { return (ms / 1000).toFixed(1) + " s"; }
+  // Regional-fleet checks. "prefill" comes from RouteLogic data; null means no data (needs input).
+  const CHECKS = [
+    { id: "vehicle", name: "Route vehicle matches assignment", src: "Route assignment", prefill: "Truck 14" },
+    { id: "hours", name: "Driver hours within limit", src: "Driver schedule", prefill: "6.5 h" },
+    { id: "inspect", name: "Pre-trip inspection completed", src: "Driver checklist, 06:40", prefill: "Completed" },
+    { id: "cargo", name: "Cargo documents present", src: null, prefill: null, options: ["Yes", "No"] }
+  ];
+
+  let st = null;
+
+  function fresh() {
+    const checks = {};
+    CHECKS.forEach(c => {
+      checks[c.id] = c.prefill !== null
+        ? { status: "prefilled", value: c.prefill, reason: "" }
+        : { status: "needs", value: "", reason: "" };
+    });
+    return { openedAt: 0, submitted: false, draftSaved: false, seenAll: false, checks, logId: "" };
+  }
+
+  const resolved = c => ["confirmed", "entered", "exception"].includes(st.checks[c.id].status);
+  const unresolvedCount = () => CHECKS.filter(c => !resolved(c)).length;
+  const prefilledLeft = () => CHECKS.filter(c => st.checks[c.id].status === "prefilled").length;
 
   function setStatus(lines) {
     $("status").innerHTML = lines.map(l => `<li>${l}</li>`).join("");
   }
 
-  $("send").addEventListener("click", () => {
-    const driver = $("driver").value;
-    if (!driver) {
-      $("error").textContent = "Select a driver before sending. Send is blocked with no driver.";
-      $("driver").focus();
-      return;
-    }
+  function tagFor(c) {
+    const s = st.checks[c.id];
+    if (s.status === "prefilled") return `<span class="tag muted">Pre-filled · from ${c.src}</span>`;
+    if (s.status === "confirmed") return `<span class="tag ok">Confirmed · from ${c.src}</span>`;
+    if (s.status === "needs") return `<span class="tag warn">NEEDS INPUT · no RouteLogic data</span>`;
+    if (s.status === "entered") return `<span class="tag ok">Entered by coordinator</span>`;
+    if (s.status === "exception") return `<span class="tag warn">Exception</span>`;
+    return "";
+  }
+
+  function render() {
+    const host = $("checks");
+    host.innerHTML = "";
+    CHECKS.forEach(c => {
+      const s = st.checks[c.id];
+      const box = document.createElement("div");
+      box.className = "check" + (!resolved(c) && st.openedAt ? " blocked" : "");
+
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = c.name + " (required)";
+      box.append(name);
+
+      const tagWrap = document.createElement("div");
+      tagWrap.innerHTML = tagFor(c);
+      box.append(tagWrap);
+
+      if (st.openedAt && !st.submitted) {
+        if (s.status === "needs") {
+          const sel = document.createElement("select");
+          sel.id = "f-" + c.id;
+          sel.setAttribute("aria-label", c.name + " value");
+          const ph = document.createElement("option");
+          ph.value = ""; ph.textContent = "Choose a value";
+          sel.append(ph);
+          c.options.forEach(o => { const op = document.createElement("option"); op.value = o; op.textContent = o; sel.append(op); });
+          sel.value = "";
+          sel.addEventListener("change", () => {
+            if (sel.value) { s.status = "entered"; s.value = sel.value; }
+            else { s.status = "needs"; s.value = ""; }
+            update();
+          });
+          const r = document.createElement("div"); r.className = "row"; r.append(sel);
+          box.append(r);
+        } else if (s.status === "prefilled" || s.status === "confirmed") {
+          const r = document.createElement("div"); r.className = "row";
+          const flag = document.createElement("button");
+          flag.type = "button"; flag.textContent = "Flag as exception";
+          flag.addEventListener("click", () => {
+            s.status = "exception";
+            update();
+            const ta = document.getElementById("reason-" + c.id);
+            if (ta) ta.focus();
+          });
+          r.append(flag);
+          box.append(r);
+        } else if (s.status === "exception") {
+          const label = document.createElement("label");
+          label.className = "small";
+          label.setAttribute("for", "reason-" + c.id);
+          label.textContent = "Reason (short, optional):";
+          const ta = document.createElement("textarea");
+          ta.id = "reason-" + c.id;
+          ta.value = s.reason;
+          ta.addEventListener("input", () => { s.reason = ta.value; });
+          const r = document.createElement("div"); r.className = "row";
+          const undo = document.createElement("button");
+          undo.type = "button"; undo.textContent = "Remove exception";
+          undo.addEventListener("click", () => { s.status = c.prefill !== null ? "prefilled" : "needs"; s.reason = ""; update(); });
+          box.append(label, ta, r);
+          r.append(undo);
+        }
+      } else if (st.submitted) {
+        if (s.status === "exception" && s.reason) {
+          const p = document.createElement("div"); p.className = "small";
+          p.textContent = "Reason: " + s.reason;
+          box.append(p);
+        }
+      }
+      host.append(box);
+    });
+    updateSeen();
+  }
+
+  // Confirm All needs every check seen on screen: the list fits, or the coordinator scrolled to the bottom.
+  function updateSeen() {
+    const list = $("checks");
+    if (!st.openedAt || st.submitted) return;
+    if (list.scrollHeight - list.clientHeight <= 2) st.seenAll = true;
+    $("seenHint").textContent = st.seenAll ? "Every check is on screen." : "Scroll to see every check before you can confirm.";
+  }
+
+  function update() {
+    if (!st.openedAt) return;
+    const left = unresolvedCount();
+    $("confirmAll").disabled = !(st.seenAll && !st.submitted && prefilledLeft() > 0);
+    $("save").disabled = st.submitted;
+    $("submit").disabled = st.submitted || left > 0;
     $("error").textContent = "";
-    const added = Number($("added").value) || 0;
-    const removed = Number($("removed").value) || 0;
-    const changed = added + removed;
-    sentAt = Date.now();
-    clearTimeout(timer);
-    $("ackText").textContent = "";
-    $("ack").disabled = true;
-    setStatus([
-      `Sent to ${driver} at ${new Date(sentAt).toLocaleTimeString()}`,
-      `Route change saved (${added} added, ${removed} removed)`,
-      `Push status: <span class="warn">Pending</span>`
-    ]);
-    $("banner").classList.remove("show");
-    $("phoneIdle").style.display = "block";
-    $("phoneIdle").textContent = "Waiting for the push to reach the lock screen...";
-
-    if ($("offline").checked) {
-      timer = setTimeout(() => {
-        setStatus([
-          `Sent to ${driver} at ${new Date(sentAt).toLocaleTimeString()}`,
-          `Route change saved (${added} added, ${removed} removed)`,
-          `<span class="warn">Not delivered: call driver</span>`
-        ]);
-        $("phoneIdle").textContent = "Device offline. No alert delivered.";
-      }, 3000);
-      return;
-    }
-
-    timer = setTimeout(() => {
-      const elapsed = Date.now() - sentAt;
-      $("bannerText").textContent = `Route changed: ${changed} stops reassigned`;
-      $("banner").classList.add("show");
-      $("phoneIdle").style.display = "none";
-      $("ack").disabled = false;
+    render();
+    if (!st.submitted) {
+      const needs = CHECKS.filter(c => st.checks[c.id].status === "needs").length;
+      const exc = CHECKS.filter(c => st.checks[c.id].status === "exception").length;
       setStatus([
-        `Sent to ${driver} at ${new Date(sentAt).toLocaleTimeString()}`,
-        `Route change saved (${added} added, ${removed} removed)`,
-        `Delivered in <span class="ok">${fmt(elapsed)}</span> (demo clock; today: 10–15 min)`
+        st.draftSaved ? `Compliance: <span class="warn">draft saved</span>` : `Compliance: <span class="warn">in progress</span>`,
+        needs ? `${needs} check(s) need input. Submit is blocked until they are entered.` : `No check needs input.`,
+        exc ? `${exc} exception(s) flagged` : `No exceptions flagged.`
       ]);
-    }, 1000);
-  });
-
-  $("ack").addEventListener("click", () => {
-    $("ackText").textContent = "Driver acknowledged. Acknowledgment is Should, outside the primary metric.";
-  });
+    }
+  }
 
   $("open").addEventListener("click", () => {
-    $("ackText").textContent = "Route opened on the driver's device. The change is visible without a call.";
+    st = fresh();
+    st.openedAt = Date.now();
+    $("lockMsg").textContent = "Checklist open. Confirm checks from the list below.";
+    $("open").textContent = "Compliance checklist open";
+    update();
+    $("checks").scrollTop = 0;
+  });
+
+  $("checks").addEventListener("scroll", () => {
+    const list = $("checks");
+    if (list.scrollHeight - list.scrollTop - list.clientHeight <= 2) st.seenAll = true;
+    update();
+  });
+
+  $("confirmAll").addEventListener("click", () => {
+    if ($("confirmAll").disabled) return;
+    CHECKS.forEach(c => { if (st.checks[c.id].status === "prefilled") st.checks[c.id].status = "confirmed"; });
+    update();
+  });
+
+  $("save").addEventListener("click", () => {
+    if ($("save").disabled) return;
+    st.draftSaved = true;
+    update();
+    setStatus([`Compliance: <span class="warn">draft saved</span>`, `Saved. The daily workflow shows "Compliance: draft."`]);
+  });
+
+  $("submit").addEventListener("click", () => {
+    if ($("submit").disabled) return;
+    const left = unresolvedCount();
+    if (left > 0) {
+      $("error").textContent = "Submit blocked: a check needs input.";
+      return;
+    }
+    st.submitted = true;
+    st.logId = "DEMO-" + String(Math.floor(Date.now() / 1000) % 100000).padStart(5, "0");
+    const elapsed = (Date.now() - st.openedAt) / 1000;
+    const exceptions = CHECKS.filter(c => st.checks[c.id].status === "exception");
+    render();
+    update();
+    const exLine = exceptions.length
+      ? `Exceptions: ${exceptions.map(c => c.name + (st.checks[c.id].reason ? " (" + st.checks[c.id].reason + ")" : " (no reason given)")).join("; ")}`
+      : "Exceptions: none";
+    setStatus([
+      `Compliance: <span class="ok">complete</span>`,
+      `Log ID: ${st.logId}`,
+      `Time taken: <span class="ok">${elapsed.toFixed(1)} s</span> (demo clock; today's median 14.6 min)`,
+      exLine
+    ]);
+    $("submit").disabled = true;
+    $("confirmAll").disabled = true;
+    $("save").disabled = true;
   });
 
   $("reset").addEventListener("click", () => {
-    clearTimeout(timer);
-    $("driver").value = "";
+    st = fresh();
+    $("lockMsg").textContent = "Open the checklist from step 1.";
+    $("open").textContent = "Log compliance checks";
     $("error").textContent = "";
-    $("banner").classList.remove("show");
-    $("phoneIdle").style.display = "block";
-    $("phoneIdle").textContent = "No alert yet.";
-    $("ack").disabled = true;
-    $("ackText").textContent = "";
-    setStatus(["Nothing sent yet."]);
+    $("seenHint").textContent = "";
+    $("confirmAll").disabled = true;
+    $("save").disabled = true;
+    $("submit").disabled = true;
+    $("checks").innerHTML = "";
+    setStatus(["Compliance: not started"]);
   });
+
+  st = fresh();
+  $("checks").innerHTML = "";
+  $("confirmAll").disabled = true;
+  $("save").disabled = true;
+  $("submit").disabled = true;
+  setStatus(["Compliance: not started"]);
 
   const themeBtn = $("theme");
   function applyTheme(t) {

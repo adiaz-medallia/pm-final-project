@@ -49,11 +49,12 @@
   <button class="theme" id="theme" type="button" aria-pressed="false" aria-label="Switch to dark theme">Dark theme</button>
 </header>
 
-<div class="mix"><strong>Now lane mix (70 / 20 / 10):</strong> 100 / 0 / 0 actual. Both Now items are Core; no Adjacent or Explore item reaches Value 4–5. Backlog (10 items): 60 / 30 / 10.</div>
+<div class="mix"><strong>Now lane mix (70 / 20 / 10):</strong> 100 / 0 / 0 actual. Both Now items are Core (B1a, B5); no Adjacent or Explore item reaches Value 4–5. <strong>Backlog mix (all 10 scored items, Cut included):</strong> 60 / 30 / 10 (Core 6, Adjacent 3, Explore 1).<br><strong>Roadmap mix (Now + Next + Later, Cut excluded):</strong> ~71 / 14 / 14 (Core 5, Adjacent 1, Explore 1).</div>
 
 <h2>Now</h2>
+<p class="note" style="margin-top:0"><strong>Capacity:</strong> one major project (B1a, shipped in two slices) plus one quick win (B5).</p>
 <div class="lane" id="lane-now"></div>
-<p class="note"><strong>Enabling work (not a backlog item; CS lead and designer, week 1):</strong> capture the pre-pilot baselines for the guardrails, audit pass rate and Assign Routes completion (71%). Done before B1b goes live.</p>
+<p class="note"><strong>Enabling work (not a backlog item; CS lead and designer, week 1):</strong> capture the pre-pilot baselines for the guardrails, audit pass rate and Assign Routes completion (71%). Done before the B1a filter goes live.</p>
 
 <h2>Next</h2>
 <div class="lane" id="lane-next"></div>
@@ -70,46 +71,49 @@
 <script>
 const METRICS = "../03-analytics/hypothesis-and-metrics.md";
 const ITEMS = [
-  { id: "B1b", lane: "now", name: "Applicable-checks filter", value: 4, effort: 1, quadrant: "Quick Win", bucket: "70 Core",
-    rationale: "Shows only the checks that apply to regional fleets. Targets the 14.6-min step and the 48% completion directly.",
-    metric: "Primary: compliance completion, 48% → ≥65%",
-    ships: "Compliance screen shows only regional-fleet checks, to the 3 pilot accounts, in week 1.",
-    done: "All 3 accounts use it, and the step time is reported against the 14.6-min baseline." },
   { id: "B1a", lane: "now", name: "One-Click Compliance Checklist, v1", value: 5, effort: 3, quadrant: "Major Project", bucket: "70 Core",
-    rationale: "Single-screen form pre-filled from data already in RouteLogic. First slice of B1, and the largest measured compliance gap.",
-    metric: "Secondary: median step time, 14.6 → ≤7.3 min",
-    ships: "Single-screen compliance form, pre-filled, to the 3 pilot accounts, in week 3.",
-    done: "At least 50 compliance logs are measured by the end of week 4 (the M3 decision threshold)." },
+    rationale: "First slice (week 1) is the applicable-checks filter, which targets the 14.6-min step. Second slice (week 3) is the pre-filled single screen, which targets the 48% completion.",
+    metric: "Primary: compliance completion, 48% → ≥65%. Secondary: time within the step, 14.6 → ≤7.3 min",
+    ships: "Slice 1 (week 1): compliance screen shows only regional-fleet checks, to the 3 pilot accounts. Slice 2 (week 3): single-screen compliance form, pre-filled, to the 3 pilot accounts.",
+    done: "Slice 1: all 3 accounts use it, and step time is reported against the 14.6-min baseline. Week-4 pilot gate: at least 50 compliance logs measured (directional sample). Pass = completion ≥65% and audit pass rate for the pilot accounts not below the pre-pilot baseline, compared in weeks 3 and 4. Otherwise apply the M3 pivot/kill rules." },
+  { id: "B5", lane: "now", name: "Step Progress Indicator", value: 4, effort: 1, quadrant: "Quick Win", bucket: "70 Core",
+    rationale: "Targets the 23-point drop after Assign Routes (71% → 48%), which the primary metric measures.",
+    metric: "Step-entry rate: Assign Routes → Log Compliance Checks, 71% → 48%",
+    ships: "Dispatch workflow shows where the coordinator is, including the Assign Routes → Log Compliance Checks step, to the 3 pilot accounts, in week 2.",
+    done: "All 3 accounts see it, and the 23-point drop (71% → 48%) is reported against the pilot baseline." },
   { id: "B1", lane: "next", name: "One-Click Compliance Checklist, full rollout", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core",
     rationale: "Built after v1 shows the flow reaches the ≥65% target in the pilot. Keeps the full manager suite.",
     metric: "Primary: compliance completion, 48% → ≥65%",
     scope: "Extend the pre-filled form to all coordinators once v1 reaches ≥65% completion in the pilot." },
-  { id: "B5", lane: "later", name: "Step Progress Indicator", value: 3, effort: 1, quadrant: "Fill-In", bucket: "70 Core",
-    rationale: "Cheap, and it may help the 23-point drop after Assign Routes, but it does not move the primary metric by itself.",
-    metric: "Guardrail: Assign Routes completion (71%)",
-    outcome: "Coordinators can see where they are in the dispatch workflow.",
-    source: "M2 journey map and M3 drop-off data." },
+  { id: "B2", lane: "later", name: "Smart Daily Report Auto-Fill", value: 3, effort: 4, quadrant: "Time Sinker", bucket: "10 Explore",
+    rationale: "Daily Report step: 18% completion and 9.7 min vs a 3-min benchmark (M3). AI approach unproven at Effort 4, and not on the primary metric.",
+    metric: "Not tied to the primary metric",
+    outcome: "Coordinators review and submit an AI-drafted daily report in one click.",
+    source: "M3 Daily Report step (18% completion, 9.7 min vs a 3-min benchmark)." },
+  { id: "B3", lane: "later", name: "Shift Handoff Wizard", value: 3, effort: 3, quadrant: "Time Sinker", bucket: "70 Core",
+    rationale: "Saves ~6.8 min/day (backlog). Not compliance, and Effort 3 outweighs value for this pilot.",
+    metric: "Not tied to the primary metric",
+    outcome: "A guided handoff flow that saves ~6.8 min/day.",
+    source: "Backlog (B3); the handoff step in the M3 persona goal." },
   { id: "B6", lane: "later", name: "Driver Alert Notifications", value: 3, effort: 2, quadrant: "Fill-In", bucket: "70 Core",
-    rationale: "Addresses reassignment friction (BUG-2044). M3 moves reassignment push and board lag to the next cycle, after instrumentation.",
+    rationale: "Addresses reassignment friction (BUG-2044). Next cycle, after reassignment instrumentation, per the M3 hypothesis.",
     metric: "Out of scope for this bet (next cycle)",
     outcome: "Drivers are alerted to route changes, so reassignments reach them without a WhatsApp message.",
-    source: "M2 moment of misery (BUG-2044). Next cycle, after instrumentation." },
+    source: "M2 moment of misery (BUG-2044). Next cycle, after reassignment instrumentation." },
   { id: "B9", lane: "later", name: "Compliance Audit Trail Export", value: 3, effort: 2, quadrant: "Fill-In", bucket: "20 Adjacent",
     rationale: "Adds a PDF export for regulators. It does not shorten logging, so it does not move completion.",
     metric: "Guardrail: audit pass rate (must not drop)",
     outcome: "One-click PDF for regulatory audits.",
-    source: "Not recorded in the repo; confirm with the CS lead." },
+    source: "Legal/CS." },
   { id: "B10", lane: "later", name: "In-App Coordinator Training", value: 2, effort: 2, quadrant: "Fill-In", bucket: "70 Core",
     rationale: "Onboarding for new coordinators. The repo has no evidence of new-coordinator drop-off.",
     metric: "Not tied to the primary metric",
     outcome: "Guided onboarding for new coordinators.",
-    source: "Not recorded in the repo; confirm with the CS lead." }
+    source: "CS." }
 ];
 const CUTS = [
-  ["B2", "Smart Daily Report Auto-Fill", "Time Sinker (Value 3, Effort 4). The AI approach is unproven, and reporting is used by 8% of coordinators. The \"no\": no AI-generated reports this pilot."],
-  ["B3", "Shift Handoff Wizard", "Time Sinker (Value 3, Effort 3). Saves ~6.8 min/day, but it is not compliance and Effort 3 outweighs the value for this pilot. The \"no\": no new handoff flow this pilot."],
   ["B4", "Mobile-First Coordinator Dashboard", "Time Sinker (Value 3, Effort 5). New channel with no coordinator evidence for mobile. The \"no\": no new channel this quarter."],
-  ["B7", "Contextual AI ETA Display", "Time Sinker (Value 2, Effort 3). Low adoption and no link to compliance. The \"no\": no new AI features this pilot."],
+  ["B7", "Contextual AI ETA Display", "Time Sinker (Value 2, Effort 3). Low adoption (11% drivers, 23% coordinators, both M3) and no link to compliance. The \"no\": no new AI features this pilot."],
   ["B8", "Fleet Analytics Manager View", "Time Sinker (Value 2, Effort 4). Built for managers, not the coordinator persona. The \"no\": no executive dashboards this quarter."]
 ];
 
