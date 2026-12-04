@@ -71,86 +71,91 @@ Backlog mix (10 backlog items, counting B1 once): **60 / 30 / 10** (Core 6, Adja
 
 ## PRD snippets
 
-**Driver Alert Notifications (B6)** · Author: Me · Status: Draft · Target: High-Fidelity Prototype
+**One-Click Compliance Checklist, v1 (B1a)** · Author: Me · Status: Draft · Target: Pilot prototype (3 accounts, 4 weeks)
 
 ### 1. The big picture
 
-**Vision:** When a coordinator reassigns a route, the driver knows before they drive the wrong way.
+**Vision:** Coordinators log compliance checks in RouteLogic as part of the daily workflow, right after they assign routes, in a fraction of today's time, and nobody skips it.
 
-**Press release.** RouteLogic now pushes a reassignment to the driver's phone the moment the coordinator sends it, even when the app is closed or the phone is locked. Today a reassignment takes 8–15 minutes to reach the driver, and drivers act on stale routes. Coordinators have been running the fleet in a WhatsApp group because of it.
+**Press release.** Coordinators now complete compliance logging on one pre-filled screen, right after assigning routes. Today the step takes 14.6 minutes and only 48% of coordinators reach it in the platform; the rest finish it late, off-platform, or never. The simplified flow pre-fills what RouteLogic already knows, shows only the checks that apply to regional fleets, and keeps every required check and audit field. Managers keep the full compliance suite.
 
-Coordinators keep the reassignment in RouteLogic as the record of what the driver was told. Each pilot team can see, in the same screen, whether the push was delivered and how long it took. The pilot measures whether that median falls from its week-1 baseline.
+**Problem.** Logging compliance checks takes coordinators nearly 5x the 3-minute benchmark. Of the coordinators who assign routes (71%), 23 points drop before they log compliance (48%). The step is the largest gap in the coordinator workflow and the largest driver of the 31 minutes per day lost to workarounds.
 
 **Success metrics**
-- **Primary:** median time from reassignment sent to push delivered to the driver's device. Baseline measured in week 1 of the pilot; proposed target a 90% reduction.
-- **Guardrail:** Assign Routes completion (71%) must not drop more than 3 points (below 68%).
+- **Primary:** compliance logging completion rate (share of coordinators who reach Log Compliance Checks in the daily workflow). 48% → ≥65% (target from the M3 hypothesis).
+- **Secondary:** median time to log compliance checks. 14.6 → ≤7.3 min.
+- **Guardrail 1:** audit pass rate must not drop. Baseline is measured before the pilot. Compliance is simplified, not removed, because it is regulatory.
+- **Guardrail 2:** Assign Routes completion (71%) must not drop more than 3 points (below 68%). This tolerance is proposed.
 
 ### 2. The details
 
 **User stories**
-
-1. **As a coordinator**, I want my reassignment pushed to the driver the moment I send it, **so that** the driver doesn't drive the wrong way for 10–15 minutes.
-   - *Acceptance:* the push is sent on the send action with no batching. The server records a sent timestamp and a delivered timestamp for each push.
-2. **As a driver** with the app closed or my phone locked, I want the reassignment to reach my lock screen, **so that** I see the change without opening RouteLogic.
-   - *Acceptance:* the push is delivered and shown on the lock screen with the app closed.
-3. **As a driver** who gets a reassignment (Should), I want the alert to name what changed, **so that** I can act without calling the coordinator.
-   - *Acceptance:* the push text names the number of stops changed. The text is filled from route data only, with no free-text generation.
+1. **As a coordinator**, I want to log compliance checks on one pre-filled screen right after I assign routes, **so that** I finish the daily workflow in RouteLogic instead of leaving for WhatsApp or a paper form.
+   - *Acceptance:* the screen opens from the Assign Routes completion step with no re-entry of route, driver, or vehicle data that RouteLogic already holds.
+2. **As a coordinator**, I want to see only the checks that apply to my regional fleet, **so that** I don't work through checks built for global shipping.
+   - *Acceptance:* the check list shows the regional-fleet checks only. The full list stays available to managers.
+3. **As a manager**, I want the audit record to hold the same required fields as today, **so that** the audit pass rate does not drop.
+   - *Acceptance:* every submitted log has every required check and audit field. A log that is missing one cannot be submitted.
 
 **Screens to build (exactly 3)**
-
-1. **Entry point: coordinator reassign sheet (Assign Routes).** Elements: driver picker (required), route summary (stops added and removed), "Send reassignment" primary button, "Cancel" secondary button.
-2. **Feature core: driver device.** Elements: lock-screen push banner ("Route changed: 3 stops reassigned"), "Open route" action, in-app changed-stops list, "Acknowledge" button (Should).
-3. **Success/confirmation: coordinator status.** Elements: delivery status per driver (Sent → Delivered, with timestamps), the elapsed time from send to delivery, and a "Not delivered: call driver" state.
+1. **Entry point: Assign Routes completion.** Elements: a "Log compliance checks" action shown once routes are assigned, and the route count for the day.
+2. **Core: pre-filled compliance checklist (single screen).** Elements: pre-filled fields with their source, the regional-fleet check list, the required-field indicator, and a "Save draft" action.
+3. **Confirmation: submitted log.** Elements: a confirmation with the time taken, the completed status shown on the daily workflow, and the log ID for audit.
 
 **Functional requirements (measurable)**
-
-1. Every reassignment send triggers one push to the assigned driver's device within 5 seconds of the send action (proposed target). No batching or scheduled digest.
-2. The push is delivered with the driver's app closed or phone locked.
-3. The server records a sent timestamp and a delivered timestamp for every push, so the primary metric can be computed.
-4. The route change is saved even if the push fails. A failed push never blocks the reassignment.
-5. Each reassignment sends exactly one push. A retry does not create a duplicate for the same send.
+1. Every check that RouteLogic can fill from existing data is pre-filled on the first load of the screen. Pre-filled fields are visibly marked as filled and can be edited.
+2. The screen shows only regional-fleet checks for coordinator accounts. The check list is configured per account, so it can be changed without a release.
+3. A submitted log cannot be saved with a required check empty.
+4. The server records the time the screen opened and the time of submission, so the secondary metric (median time) can be computed.
+5. A completed log is written to the same audit record as today. Audit pass rate is measured on those records.
+6. The screen reads the current route state at submission, so the pre-filled values match the routes the coordinator assigned that day.
 
 **Smart behaviors (If → Then)**
 
 | Situation | Outcome |
 |---|---|
-| Coordinator sends a reassignment, driver's app is open | Push is still sent. The in-app changed-stops list updates. |
-| Driver's phone is locked or the app is closed | Push appears on the lock screen. Delivered timestamp is recorded. |
-| Driver's device is offline at send time | Push is queued by the provider. Coordinator sees "Pending," not a silent failure. |
-| Push is still undelivered 10 minutes after send (proposed timeout) | Coordinator sees "Not delivered: call driver." The failure is counted in the reported failure share, not dropped from the metric. |
-| Push provider returns a failure | Route change is saved. Coordinator sees "Not delivered: call driver." |
-| Coordinator tries to send with no driver selected | Send is blocked, and the driver picker is highlighted. |
+| A check can be pre-filled from existing data | Pre-filled and marked as filled. The coordinator confirms or edits it. |
+| A check cannot be pre-filled | The field is empty and required. The coordinator enters it. |
+| The coordinator leaves the screen before submitting | The draft is saved. The daily workflow shows "Compliance: draft." |
+| The coordinator submits with a required check empty | Submit is blocked, and the empty check is highlighted. |
+| The coordinator's account is a manager account | The full compliance suite is shown, unchanged. |
+| Submit fails on the server | The draft is kept, and the coordinator sees "Not saved: try again." No partial log is written. |
 
 **Technical constraints (what not to build)**
-- No external APIs beyond the push provider already in use.
-- No login, and no new account or permission flow for drivers.
+- No change to the manager compliance suite in this build.
+- No new AI-generated compliance content. Pre-filled values come from data RouteLogic already holds.
+- No new login, account, or permission flow.
 - Prototype: `useState` only, with no network calls.
-- No compliance-flag alerts and no new driver accept/decline flow in this build.
+- Not in this build: reassignment push to drivers (B6, BUG-2044), board lag (BUG-2072), offline or crash reliability (BUG-2031, 2050, 2061), audit PDF export (B9).
 
 ### 3. The logistics
 
 **Features out (from Won't have)**
-- Compliance-flag alerts (B6's second trigger).
-- Dashboard status lag (BUG-2072).
-- Platforms the pilot accounts don't use (confirm the device mix).
+- Driver alerts and reassignment push (B6). Next cycle, after instrumentation.
+- Compliance audit trail export (B9).
+- Full redesign of the manager compliance suite.
 
 **Edge cases**
-- **Driver has not allowed notifications.** The coordinator sees "Not deliverable: call driver." No silent failure.
-- **Push delivered, driver ignores it.** The primary metric still counts it as delivered. The Should acknowledgment is the check on this.
-- **Wrong driver selected.** The reassign sheet shows the driver name and route before sending. Send is blocked with no driver.
-- **Safety guard (no AI in this feature).** Push copy is templated from route data. The driver never receives generated text.
+- **A pre-filled value is wrong.** The coordinator edits it. The edit is recorded in the audit record.
+- **Regional-fleet check list is wrong for an account.** The list is configured per account. It is changed by configuration, not a code change, and that change is logged.
+- **Coordinator has no routes assigned yet.** The screen is not offered, so there is nothing to submit.
 
 **Decision log (scope-protecting choices)**
-1. **Push on every reassignment, with no batching.** Batching would recreate the 8–15 minute delay this feature exists to remove.
-2. **Delivery counts as the metric; acknowledgment stays Should.** That keeps the primary metric measurable in week 1 without waiting for driver behavior.
+1. **Simplify, don't remove.** Compliance is regulatory. The flow changes what is shown and pre-filled. It does not drop required checks.
+2. **Regional-fleet checks only, for coordinators.** This is the stated assumption from M3 (checks built for global shipping), and the pilot validates it. The pivot rule covers the case where it is wrong.
+3. **Reassignment push is out of this build.** It is a real friction (BUG-2044), but it does not move the compliance metric. It is the next bet, after instrumentation.
 
-**Evals (three targets)**
-1. **Primary:** median time from send to push delivered falls 90% from the week-1 baseline (proposed).
-2. **Guardrail:** Assign Routes completion stays at or above 68% (71% minus 3 points).
-3. **Safety trigger:** zero reassignments saved without a driver named. Any occurrence is a blocker.
+**Evals (four targets)**
+1. **Primary:** compliance completion rises from 48% to ≥65% in the pilot.
+2. **Secondary:** median time to log compliance checks falls from 14.6 to ≤7.3 min.
+3. **Guardrail:** audit pass rate does not drop from its pre-pilot baseline. Assign Routes completion stays at or above 68%.
+4. **Safety trigger:** zero logs submitted with a required check empty. Any occurrence is a blocker.
+
+**Decision window (from the M3 hypothesis)**
+4-week pilot with at least 50 compliance logs measured (proposed threshold). Scale if completion reaches ≥65% and both guardrails hold. Pivot if completion or time improves but misses target (revisit which checks are shown and what is pre-filled). Kill if completion does not improve, or if audit pass rate or Assign Routes completion drops beyond tolerance. If fewer than 50 logs are measured in 4 weeks, extend by 2 weeks. If the minimum is still not reached, treat low usage as a negative signal and kill.
 
 ## Wireframes / prototype
 
 _A visual or interactive model of your proposed solution._
 
-Clickable prototype: [prototype.html](prototype.html). It demonstrates the core fix: a reassignment sent from the coordinator's sheet reaches the driver's lock screen at once, compared with the 10–15 minute delay today. The timer is a demo clock, not a measurement.
+The clickable prototype [prototype.html](prototype.html) still shows the reassignment push from the earlier draft. It needs a rebuild to show the compliance checklist described above before it is linked as the prototype for this PRD.
