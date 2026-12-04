@@ -1,6 +1,6 @@
 # Future-State Journey Map: Fleet Coordinator (Module 2)
 
-**Persona:** A Fleet Coordinator who coordinates routes and driver assignments in real time, often on the night shift.
+**Persona:** Fleet Coordinators, who coordinate routes and driver assignments in real time.
 **Goal:** Reassign stops and see an accurate picture of the fleet, so drivers go to the right place the first time.
 
 ```
@@ -33,8 +33,8 @@
    - Every change logs automatically -> Admin reports reflect real frontline activity.
 
 ## Competitive advantages over the manual workaround
-1. **One source of truth:** every reassignment and status lives in one timestamped record -> no WhatsApp scroll or back-filling.
-2. **Faster propagation:** push delivery replaces the 8–15 minute wait -> fewer drivers going the wrong way.
-3. **Less work per change:** one action replaces the message, the confirmation, and the back-fill -> admin reporting fills in as a byproduct.
+1. **One source of truth:** every reassignment and status lives in one timestamped record, replacing the WhatsApp group and back-filling.
+2. **Faster propagation:** push delivery replaces the 8–15 minute wait that makes drivers go the wrong way.
+3. **Less work per change:** one action replaces the message, the confirmation, and the back-fill, and admin reporting fills in as a byproduct.
 
 > Stages 2 and 3 depend on fixing sync (BUG-2044, BUG-2072), not only on simplifying the UI. The improvement targets are proposed and not yet measured; the pilot metric is in [hypothesis-and-metrics.md](../03-analytics/hypothesis-and-metrics.md).
