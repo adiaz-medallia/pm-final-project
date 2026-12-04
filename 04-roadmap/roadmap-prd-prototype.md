@@ -114,9 +114,8 @@ Nothing is skipped or invented. A check with no data in RouteLogic shows "needs 
 2. Every check RouteLogic holds data for is pre-filled on open. The check list shows only regional-fleet checks for each account, set by configuration, not in the app.
 3. "Confirm All" is enabled only when every check is visible on screen. It confirms all pre-filled checks in one action. A check cannot be confirmed without being seen.
 4. Any check with no data in RouteLogic shows "needs input." Submit is blocked until the coordinator enters a value. RouteLogic never auto-fills or infers a missing value.
-5. Submit is blocked while any required check is unconfirmed or needs input. A check flagged as an exception keeps its source value and counts as resolved. A successful submit writes the same audit record and fields as today, and lists each exception with its reason.
+5. Submit is blocked while any required check is unconfirmed or needs input. A check flagged as an exception counts as resolved. A successful submit writes the same audit record and fields as today, and lists each exception with its reason. A flagged exception keeps its source value and is never silently overwritten.
 6. Each log records the time the checklist opened, the time of submission, and its completion status, so completion (48% → ≥65%) and median time (14.6 → ≤7.3 min) can be computed.
-7. A flagged exception keeps the check's source value. It is never silently overwritten.
 
 **Smart behaviors (If → Then)**
 
@@ -124,6 +123,7 @@ Nothing is skipped or invented. A check with no data in RouteLogic shows "needs 
 |---|---|
 | Check has data from route assignment | Pre-filled with its value. Confirmed by "Confirm All" or left as an exception. |
 | Check has no data in RouteLogic | "Needs input." Submit blocked. Nothing auto-filled. |
+| Check is coordinator-only by design (pre-trip inspection, cargo documents) | Shown empty, required, labelled "Coordinator confirms." Never pre-filled, and not counted as missing data. |
 | Coordinator hasn't scrolled to every check | "Confirm All" stays disabled, with the hint "Scroll to see every check." |
 | Coordinator flags a check as an exception | The check is listed as an exception on the confirmation screen, with its reason if given (Should). |
 | Coordinator leaves before submitting | Draft kept (Should). The daily workflow shows "Compliance: draft." |

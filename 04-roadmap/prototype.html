@@ -114,8 +114,8 @@
   const CHECKS = [
     { id: "vehicle", name: "Route vehicle matches assignment", src: "Route assignment", prefill: "Truck 14" },
     { id: "hours", name: "Driver hours within limit", src: "Driver schedule", prefill: "6.5 h" },
-    { id: "inspect", name: "Pre-trip inspection completed", src: "Driver checklist, 06:40", prefill: "Completed" },
-    { id: "cargo", name: "Cargo documents present", src: null, prefill: null, options: ["Yes", "No"] }
+    { id: "inspect", name: "Pre-trip inspection completed", src: "Coordinator confirms", prefill: null, coordOnly: true, options: ["Yes", "No"] },
+    { id: "cargo", name: "Cargo documents present", src: "Coordinator confirms", prefill: null, coordOnly: true, options: ["Yes", "No"] }
   ];
 
   let st = null;
@@ -142,6 +142,7 @@
     const s = st.checks[c.id];
     if (s.status === "prefilled") return `<span class="tag muted">Pre-filled · from ${c.src}</span>`;
     if (s.status === "confirmed") return `<span class="tag ok">Confirmed · from ${c.src}</span>`;
+    if (s.status === "needs" && c.coordOnly) return `<span class="tag muted">Coordinator confirms</span>`;
     if (s.status === "needs") return `<span class="tag warn">NEEDS INPUT · no RouteLogic data</span>`;
     if (s.status === "entered") return `<span class="tag ok">Entered by coordinator</span>`;
     if (s.status === "exception") return `<span class="tag warn">Exception</span>`;
@@ -239,7 +240,7 @@
     $("error").textContent = "";
     render();
     if (!st.submitted) {
-      const needs = CHECKS.filter(c => st.checks[c.id].status === "needs").length;
+      const needs = CHECKS.filter(c => st.checks[c.id].status === "needs" && !c.coordOnly).length;
       const exc = CHECKS.filter(c => st.checks[c.id].status === "exception").length;
       setStatus([
         st.draftSaved ? `Compliance: <span class="warn">draft saved</span>` : `Compliance: <span class="warn">in progress</span>`,
@@ -281,7 +282,7 @@
     if ($("submit").disabled) return;
     const left = unresolvedCount();
     if (left > 0) {
-      $("error").textContent = "Submit blocked: a check needs input.";
+      $("error").textContent = "Submit blocked: a required check is still open.";
       return;
     }
     st.submitted = true;
