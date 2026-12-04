@@ -14,3 +14,9 @@
 - **Core frustration, the exact moment the process feels most “broken”:** Right after she reassigns a route in RouteLogic. The system gives no signal that the driver knows, so she has no choice but to go to WhatsApp.
 - **The evidence, a specific quote or behavior from the research that proves this:** "I reassign a route and the driver doesn't see it for ten, fifteen minutes. By then they've driven the wrong way. We keep a WhatsApp group as the real system."
 - **Your journey map, a shareable link, or the map file you committed (e.g. journey-map.html):** https://github.com/adiaz-medallia/pm-final-project/blob/main/02-discovery/journey-map.md
+
+## Future state and competitive advantages
+- **Future-state journey:** four stages (Reassign, Notify, Execute, Verify) with user action, internal state, and pain point for each. Full detail in [journey-map.md](journey-map.md).
+- **Competitive advantage 1, one source of truth:** every reassignment and status lives in one timestamped record, replacing the WhatsApp group and back-filling.
+- **Competitive advantage 2, faster propagation:** push delivery replaces the 8–15 minute wait that makes drivers go the wrong way.
+- **Competitive advantage 3, less work per change:** one action replaces the message, the confirmation, and the back-fill, and admin reporting fills in as a byproduct.
