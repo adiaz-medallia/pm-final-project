@@ -8,7 +8,7 @@
 
 _Scored backlog, Now / Next / Later lanes, and the cut list. Clickable version: [roadmap.html](roadmap.html)._
 
-**Anchors used for scoring:** Persona: Coordinator. Primary metric (M3): median time from reassignment sent to push delivered to the driver's device (proposed 90% reduction from a week-1 baseline). Guardrails: Assign Routes completion (71%), must not drop more than 3 points; route-change error rate, baseline to be measured. Team: 2 engineers, 1 designer, 1 CS lead; 4-week pilot with 3 accounts. Stated goal: cut compliance friction.
+**Anchors used for scoring:** Persona: Coordinator. Primary metric (M3): compliance logging completion rate, 48% → ≥65%; secondary, median time to log compliance checks, 14.6 → ≤7.3 min. Guardrails: audit pass rate must not drop (baseline before the pilot); Assign Routes completion (71%) must not drop more than 3 points (proposed). Team: 2 engineers, 1 designer, 1 CS lead; 4-week pilot with 3 accounts. Stated goal: cut compliance friction.
 
 **Scoring rule:** Value 1–5, Effort 1–5. Quick Win = Value 4–5 and Effort 1–2. Major Project = Value 4–5 and Effort 3–5. Fill-In = Value 1–3 and Effort 1–2. Time Sinker = Value 1–3 and Effort 3–5.
 
@@ -16,57 +16,58 @@ _Scored backlog, Now / Next / Later lanes, and the cut list. Clickable version: 
 
 | ID | Feature | Value | Effort | Quadrant | Bucket | Lane | Rationale |
 |---|---|---|---|---|---|---|---|
-| B1a | One-Click Compliance Checklist, v1 (measure compliance step time for the 3 pilot accounts; no form yet) | 4 | 3 | Major Project | 70 Core | Now | First shippable slice of B1. Largest measured compliance gap (14.6 vs 3.0 min; 48% reach). Serves the stated compliance goal; does not move the M3 primary metric |
-| B1 | One-Click Compliance Checklist, full rollout (pre-filled form for the pilot accounts) | 4 | 3 | Major Project | 70 Core | Next | Builds the form once the v1 baseline shows the step time is worth fixing |
-| B2 | Smart Daily Report Auto-Fill | 3 | 4 | Time Sinker | 10 Explore | Cut | Time Sinker. The daily report costs +7 min (M3), but the AI approach is unproven at Effort 4 and it is not on the primary metric |
-| B3 | Shift Handoff Wizard | 3 | 3 | Time Sinker | 70 Core | Cut | Handoff costs ~6.8 min/day (M3), but it is not on the primary metric, and effort exceeds value |
-| B4 | Mobile-First Coordinator Dashboard (core dispatch, compliance, handoff in 2 taps) | 4 | 4 | Major Project | 70 Core | Next | Protects the Assign Routes completion guardrail (71%); does not move the primary metric |
-| B5 | Step Progress Indicator | 2 | 1 | Fill-In | 70 Core | Later | Helps visibility, but does not move the primary metric |
-| B6 | Driver Alert Notifications | 5 | 2 | Quick Win | 70 Core | Now | Directly shortens push delivery (BUG-2044: 8–15 min with no push). The only item that moves the primary metric |
-| B7 | Contextual AI ETA Display | 2 | 3 | Time Sinker | 70 Core | Cut | Time Sinker. Existing feature with low adoption (11% in the brief, 23% in M3, to be confirmed), and no link to the primary metric |
-| B8 | Fleet Analytics Manager View | 2 | 4 | Time Sinker | 20 Adjacent | Cut | Manager and executive view, not the coordinator persona; no M2 evidence for coordinators |
-| B9 | Compliance Audit Trail Export | 3 | 2 | Fill-In | 70 Core | Later | Serves regulatory audits, which the compliance-friction goal does not require in the pilot's first 4 weeks |
-| B10 | In-App Coordinator Training | 2 | 2 | Fill-In | 70 Core | Later | Onboarding for new coordinators; the repo has no evidence of new-coordinator churn |
+| B1a | One-Click Compliance Checklist, v1 (single screen, pre-filled from data already in RouteLogic) | 5 | 3 | Major Project | 70 Core | Now | Targets the 14.6-min step and the 48% completion directly (M3). First shippable slice of B1 |
+| B1b | Compliance checks filtered to regional-fleet checks only (config change) | 4 | 1 | Quick Win | 70 Core | Now | Removes checks built for global shipping (assumption to validate in the pilot). Moves completion and step time with low effort |
+| B1 | One-Click Compliance Checklist, full rollout (all coordinators) | 4 | 3 | Major Project | 70 Core | Next | Built after v1 shows the flow reaches the ≥65% target in the pilot. Keeps the full manager suite |
+| B2 | Smart Daily Report Auto-Fill | 3 | 4 | Time Sinker | 10 Explore | Cut | AI approach unproven at Effort 4. Reporting is used by only 8% of coordinators (M3) and is not on the primary metric |
+| B3 | Shift Handoff Wizard | 3 | 3 | Time Sinker | 70 Core | Cut | Handoff costs +7 min/day (M3), but it is not compliance, and effort exceeds value for this pilot |
+| B4 | Mobile-First Coordinator Dashboard | 3 | 5 | Time Sinker | 20 Adjacent | Cut | New channel with no coordinator evidence for mobile use. Effort 5 for a 4-week pilot |
+| B5 | Step Progress Indicator | 3 | 1 | Fill-In | 70 Core | Later | Cheap, and it may help the 23-point drop after Assign Routes, but it does not move the primary metric by itself |
+| B6 | Driver Alert Notifications | 3 | 2 | Fill-In | 70 Core | Later | Addresses the reassignment friction (BUG-2044), but M3 moves reassignment push and board lag to the next cycle, after instrumentation |
+| B7 | Contextual AI ETA Display | 2 | 3 | Time Sinker | 70 Core | Cut | Existing feature with low adoption (11% in the brief, 23% in M3). No link to compliance |
+| B8 | Fleet Analytics Manager View | 2 | 4 | Time Sinker | 20 Adjacent | Cut | Built for managers and executives, not the coordinator persona |
+| B9 | Compliance Audit Trail Export | 3 | 2 | Fill-In | 20 Adjacent | Later | Adds an export for regulators. It does not shorten logging, so it does not move completion. Audit pass rate is a guardrail, not a target |
+| B10 | In-App Coordinator Training | 2 | 2 | Fill-In | 70 Core | Later | Onboarding for new coordinators. The repo has no evidence of new-coordinator drop-off |
 
 ### Now
 
 Team capacity this cycle: 2 engineers for 4 weeks. One major project (its first shippable slice) plus one quick win that moves the primary metric.
 
-- **B6 · Driver Alert Notifications (quick win, primary metric).** Ships: push alerts on route changes to the 3 pilot drivers, in week 2. Done when: it is live for the 3 pilot accounts and the median push delivery time is reported against the baseline.
-- **B1a · Compliance step-time measurement (major project, v1 slice).** Ships: the compliance step time logged for the 3 pilot accounts, in weeks 1–2, with no form yet. Done when: a baseline exists, so the B1 form can be scoped against it.
-- **Enabling work (not a backlog item; one engineer, week 1).** Log server timestamps for reassignment sent and push delivered, plus route-change errors and Assign Routes completion, for the 3 pilot accounts. Done before B6 goes live, so the week-1 baseline exists.
+- **B1b · Applicable-checks filter (quick win).** Ships: the compliance screen shows only regional-fleet checks, to the 3 pilot accounts, in week 1. Done when: all 3 accounts use it, and the compliance step time is reported against the 14.6-min baseline.
+- **B1a · One-Click Compliance Checklist v1 (major project, first slice).** Ships: a single-screen compliance form pre-filled from data already in RouteLogic, to the 3 pilot accounts, in week 3. Done when: at least 50 compliance logs are measured by the end of week 4 (the M3 decision threshold).
+- **Enabling work (not a backlog item; CS lead and designer, week 1).** Capture the pre-pilot baselines for the guardrails: audit pass rate, and Assign Routes completion (71%). Done before B1b goes live, so the pilot can be judged against them.
 
 **Milestones**
 
-- **Milestone 1:** Week-1 baseline measured for reassignment-to-push-delivery time, route-change error rate, and Assign Routes completion, before B6 ships.
-- **Milestone 2:** 4-week pilot with at least 100 measured reassignments. Go/no-go on the proposed 90% reduction.
+- **Milestone 1:** Baselines captured for compliance completion (48%), compliance step time (14.6 min), audit pass rate, and Assign Routes completion (71%).
+- **Milestone 2:** End of the 4-week pilot. Scale if completion reaches ≥65% and guardrails hold. Kill rules are in [hypothesis-and-metrics.md](../03-analytics/hypothesis-and-metrics.md).
 
 ### Next
 
-- **B1 · One-Click Compliance Checklist (full rollout).** Scope: a pre-filled form for the 3 pilot accounts, once B1a's baseline shows the step time is worth fixing.
-- **B4 · Mobile-First Coordinator Dashboard.** Scope: core dispatch, compliance, and handoff in 2 taps, to protect the Assign Routes completion guardrail.
+- **B1 · One-Click Compliance Checklist, full rollout.** Scope: extend the pre-filled form to all coordinators once v1 reaches ≥65% completion in the pilot. The manager compliance suite stays available.
 
 ### Later
 
-- **B5 · Step Progress Indicator.** Outcome: coordinators can see where they are in the dispatch workflow. Request source: M2 journey map.
-- **B9 · Compliance Audit Trail Export.** Outcome: one-click PDF for regulatory audits. Request source: Legal/CS (unverified).
-- **B10 · In-App Coordinator Training.** Outcome: guided onboarding for new coordinators. Request source: CS (unverified).
+- **B5 · Step Progress Indicator.** Outcome: coordinators can see where they are in the dispatch workflow. Request source: M2 journey map and M3 drop-off data.
+- **B6 · Driver Alert Notifications.** Outcome: drivers are alerted to route changes, so reassignments reach them without a WhatsApp message. Request source: M2 moment of misery (BUG-2044). Next cycle, after instrumentation.
+- **B9 · Compliance Audit Trail Export.** Outcome: one-click PDF for regulatory audits. Request source: not recorded in the repo; confirm with the CS lead.
+- **B10 · In-App Coordinator Training.** Outcome: guided onboarding for new coordinators. Request source: not recorded in the repo; confirm with the CS lead.
 
 ### Cut List
 
 | ID | Feature | Reason |
 |---|---|---|
-| B3 | Shift Handoff Wizard | Time Sinker (Value 3, Effort 3). Saves ~6.8 min/day, but not on the primary metric. The "no": no new handoff flow in this pilot |
-| B2 | Smart Daily Report Auto-Fill | Time Sinker (Value 3, Effort 4). The daily report costs +7 min (M3), but the AI approach is unproven and not on the primary metric. The "no": no AI-generated reports this pilot |
-| B7 | Contextual AI ETA Display | Time Sinker (Value 2, Effort 3). Existing feature with low adoption (11% in the brief, 23% in M3), and no link to the primary metric. The "no": no new AI features this pilot |
-| B8 | Fleet Analytics Manager View | Time Sinker (Value 2, Effort 4). Built for managers and executives, not the coordinator persona. The "no": no executive dashboards this quarter |
+| B2 | Smart Daily Report Auto-Fill | Time Sinker (Value 3, Effort 4). The AI approach is unproven, and reporting is used by 8% of coordinators. The "no": no AI-generated reports this pilot |
+| B3 | Shift Handoff Wizard | Time Sinker (Value 3, Effort 3). Handoff costs +7 min/day, but it is not compliance. The "no": no new handoff flow this pilot |
+| B4 | Mobile-First Coordinator Dashboard | Time Sinker (Value 3, Effort 5). New channel with no coordinator evidence for mobile. The "no": no new channel this quarter |
+| B7 | Contextual AI ETA Display | Time Sinker (Value 2, Effort 3). Low adoption and no link to compliance. The "no": no new AI features this pilot |
+| B8 | Fleet Analytics Manager View | Time Sinker (Value 2, Effort 4). Built for managers, not the coordinator persona. The "no": no executive dashboards this quarter |
 
 ### Now lane mix (70 / 20 / 10)
 
-Now lane: **100 / 0 / 0** (B6 and B1a are both Core). No Adjacent or Explore item reaches Value 4–5, so the Explore slot stays empty.
+Now lane: **100 / 0 / 0** (B1a and B1b are both Core). Now holds one major project and one quick win, and neither an Adjacent nor an Explore item reaches Value 4–5, so the 20 and 10 slots stay empty.
 
-Backlog mix (all 10 items): **80 Core / 10 Adjacent / 10 Explore**. Core: B1, B3, B4, B5, B6, B7, B9, B10. Adjacent: B8. Explore: B2, now cut this cycle. Core is above the 70% target.
-
+Backlog mix (10 backlog items, counting B1 once): **60 / 30 / 10** (Core 6, Adjacent 3, Explore 1). Core is below the 70% target and Adjacent is above the 20% target because B4, B8, and B9 are Adjacent. The Adjacent items are all Cut or Later.
 
 ## PRD snippets
 
