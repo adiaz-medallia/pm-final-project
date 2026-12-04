@@ -36,5 +36,3 @@
 1. **One source of truth:** every reassignment and status lives in one timestamped record, replacing the WhatsApp group and back-filling.
 2. **Faster propagation:** push delivery replaces the 8–15 minute wait that makes drivers go the wrong way.
 3. **Less work per change:** one action replaces the message, the confirmation, and the back-fill, and admin reporting fills in as a byproduct.
-
-> Stages 2 and 3 depend on fixing sync (BUG-2044, BUG-2072), not only on simplifying the UI. The improvement targets are proposed and not yet measured; the pilot metric is in [hypothesis-and-metrics.md](../03-analytics/hypothesis-and-metrics.md).
