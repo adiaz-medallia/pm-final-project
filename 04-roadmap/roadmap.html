@@ -99,18 +99,14 @@ const ITEMS = [
     metric: "Guardrail: audit pass rate (must not drop)",
     outcome: "One-click PDF for regulatory audits.",
     source: "Legal/CS." },
-  { id: "B10", lane: "later", name: "In-App Coordinator Training", value: 2, effort: 2, quadrant: "Fill-In", bucket: "70 Core",
-    rationale: "Onboarding for new coordinators. The repo has no evidence of new-coordinator drop-off.",
-    metric: "Not tied to the primary metric",
-    outcome: "Guided onboarding for new coordinators.",
-    source: "CS." }
 ];
 const CUTS = [
   ["B2", "Smart Daily Report Auto-Fill", "Time Sinker (Value 3, Effort 4). The AI approach is unproven, and Daily Report step completion is 18%. The \"no\": no AI-generated reports this pilot."],
   ["B3", "Shift Handoff Wizard", "Time Sinker (Value 3, Effort 3). Saves ~6.8 min/day, but it is not compliance and Effort 3 outweighs the value for this pilot. The \"no\": no new handoff flow this pilot."],
   ["B4", "Mobile-First Coordinator Dashboard", "Time Sinker (Value 3, Effort 5). New channel with no coordinator evidence for mobile. The \"no\": no new channel this quarter."],
   ["B7", "Contextual AI ETA Display", "Time Sinker (Value 2, Effort 3). Low adoption (11% drivers, 23% coordinators, both M3) and no link to compliance. The \"no\": no new AI features this pilot."],
-  ["B8", "Fleet Analytics Manager View", "Time Sinker (Value 2, Effort 4). Built for managers, not the coordinator persona. The \"no\": no executive dashboards this quarter."]
+  ["B8", "Fleet Analytics Manager View", "Time Sinker (Value 2, Effort 4). Built for managers, not the coordinator persona. The \"no\": no executive dashboards this quarter."],
+  ["B10", "In-App Coordinator Training", "Fill-In (Value 2, Effort 2). No evidence in the repo of new-coordinator drop-off, and it does not move the primary metric. The \"no\": no in-app training build this pilot."]
 ];
 
 function card(item) {

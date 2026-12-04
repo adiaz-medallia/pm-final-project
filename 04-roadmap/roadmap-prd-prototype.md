@@ -27,7 +27,7 @@ _Scored backlog, Now / Next / Later lanes, and the cut list. Clickable version: 
 | B7 | Contextual AI ETA Display | 2 | 3 | Time Sinker | 70 Core | Cut | Existing feature with low adoption (11% drivers, 23% coordinators, both M3). No link to compliance |
 | B8 | Fleet Analytics Manager View | 2 | 4 | Time Sinker | 20 Adjacent | Cut | Built for managers and executives, not the coordinator persona |
 | B9 | Compliance Audit Trail Export | 3 | 2 | Fill-In | 20 Adjacent | Later | Adds an export for regulators. It does not shorten logging, so it does not move completion. Audit pass rate is a guardrail, not a target |
-| B10 | In-App Coordinator Training | 2 | 2 | Fill-In | 70 Core | Later | Onboarding for new coordinators. The repo has no evidence of new-coordinator drop-off |
+| B10 | In-App Coordinator Training | 2 | 2 | Fill-In | 70 Core | Cut | Onboarding for new coordinators. The repo has no evidence of new-coordinator drop-off, and it does not move the primary metric |
 
 ### Now
 
@@ -51,7 +51,6 @@ Team capacity this cycle: 2 engineers for 4 weeks. One major project (its first 
 ### Later
 
 - **B9 · Compliance Audit Trail Export.** Outcome: one-click PDF for regulatory audits. Request source: Legal/CS.
-- **B10 · In-App Coordinator Training.** Outcome: guided onboarding for new coordinators. Request source: CS.
 
 ### Cut List
 
@@ -62,6 +61,7 @@ Team capacity this cycle: 2 engineers for 4 weeks. One major project (its first 
 | B4 | Mobile-First Coordinator Dashboard | Time Sinker (Value 3, Effort 5). New channel with no coordinator evidence for mobile. The "no": no new channel this quarter |
 | B7 | Contextual AI ETA Display | Time Sinker (Value 2, Effort 3). Low adoption and no link to compliance. The "no": no new AI features this pilot |
 | B8 | Fleet Analytics Manager View | Time Sinker (Value 2, Effort 4). Built for managers, not the coordinator persona. The "no": no executive dashboards this quarter |
+| B10 | In-App Coordinator Training | Fill-In (Value 2, Effort 2). No evidence in the repo of new-coordinator drop-off, and it does not move the primary metric. The "no": no in-app training build this pilot |
 
 ### Now lane mix (70 / 20 / 10)
 
