@@ -34,8 +34,10 @@ Team capacity this cycle: 2 engineers for 4 weeks. One major project (B1a, shipp
 
 - **B1a · One-Click Compliance Checklist v1 (major project, two slices).**
   - *Slice 1, week 1: applicable-checks filter.* Ships: the compliance screen shows only regional-fleet checks, to the 3 pilot accounts. Done when: all 3 accounts use it, and the step time is reported against the 14.6-min baseline.
-  - *Slice 2, week 3: pre-filled single screen.* Ships: a single-screen compliance form pre-filled from data already in RouteLogic, to the 3 pilot accounts. Done when: at least 50 compliance logs are measured by the end of week 4 (the M3 decision threshold).
-- **B5 · Step Progress Indicator (quick win).** Ships: the dispatch workflow shows where the coordinator is, including the Assign Routes → Log Compliance Checks step, to the 3 pilot accounts, in week 2. Done when: all 3 accounts see it, and the 23-point drop (71% → 48%) is reported against the pilot baseline.
+  - *Slice 2, week 3: pre-filled single screen.* Ships: a single-screen compliance form pre-filled from data already in RouteLogic, to the 3 pilot accounts.
+  - *Measured on:* compliance completion, and time within the step (screen open to submission).
+  - *Week-4 pilot gate:* at least 50 compliance logs measured (directional sample). Pass = completion ≥65% and audit pass rate for the pilot accounts not below the pre-pilot baseline, compared in weeks 3 and 4. Otherwise apply the M3 pivot/kill rules.
+- **B5 · Step Progress Indicator (quick win).** Ships: the dispatch workflow shows where the coordinator is, including the Assign Routes → Log Compliance Checks step, to the 3 pilot accounts, in week 2. Done when: all 3 accounts see it, and the 23-point drop (71% → 48%) is reported against the pilot baseline. Measured on: step-entry rate, Assign Routes → Log Compliance Checks (71% → 48%).
 - **Enabling work (not a backlog item; CS lead and designer, week 1).** Capture the pre-pilot baselines for the guardrails: audit pass rate, and Assign Routes completion (71%). Done before the B1a filter goes live, so the pilot can be judged against them.
 
 **Milestones**
@@ -67,7 +69,13 @@ Team capacity this cycle: 2 engineers for 4 weeks. One major project (B1a, shipp
 
 Now lane: **100 / 0 / 0** (B1a and B5 are both Core). Now holds one major project and one quick win. No Adjacent or Explore item reaches Value 4–5, so the 20 and 10 slots stay empty.
 
-Backlog mix (10 backlog items, B1 counted once): **60 / 30 / 10** (Core 6: B1, B3, B5, B6, B7, B10; Adjacent 3: B4, B8, B9; Explore 1: B2). Core is below the 70% target and Adjacent is above the 20% target.
+Backlog mix (all 10 scored items, Cut included): **60 / 30 / 10** (Core 6: B1, B3, B5, B6, B7, B10; Adjacent 3: B4, B8, B9; Explore 1: B2). Core is below the 70% target and Adjacent is above the 20% target.
+
+### Roadmap mix (Now + Next + Later, Cut excluded)
+
+Seven items, Cut excluded: B1 (counted once, covering B1a in Now and the full rollout in Next), B5 (Now), and B2, B3, B6, B9, B10 (Later).
+
+- Core 5 (B1, B3, B5, B6, B10), Adjacent 1 (B9), Explore 1 (B2): **~71 / 14 / 14**.
 
 ## PRD snippets
 

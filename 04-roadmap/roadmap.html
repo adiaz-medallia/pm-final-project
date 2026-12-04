@@ -49,7 +49,7 @@
   <button class="theme" id="theme" type="button" aria-pressed="false" aria-label="Switch to dark theme">Dark theme</button>
 </header>
 
-<div class="mix"><strong>Now lane mix (70 / 20 / 10):</strong> 100 / 0 / 0 actual. Both Now items are Core (B1a, B5); no Adjacent or Explore item reaches Value 4–5. Backlog (10 items, B1 counted once): 60 / 30 / 10 (Core 6, Adjacent 3, Explore 1).</div>
+<div class="mix"><strong>Now lane mix (70 / 20 / 10):</strong> 100 / 0 / 0 actual. Both Now items are Core (B1a, B5); no Adjacent or Explore item reaches Value 4–5. <strong>Backlog mix (all 10 scored items, Cut included):</strong> 60 / 30 / 10 (Core 6, Adjacent 3, Explore 1).<br><strong>Roadmap mix (Now + Next + Later, Cut excluded):</strong> ~71 / 14 / 14 (Core 5, Adjacent 1, Explore 1).</div>
 
 <h2>Now</h2>
 <p class="note" style="margin-top:0"><strong>Capacity:</strong> one major project (B1a, shipped in two slices) plus one quick win (B5).</p>
@@ -73,12 +73,12 @@ const METRICS = "../03-analytics/hypothesis-and-metrics.md";
 const ITEMS = [
   { id: "B1a", lane: "now", name: "One-Click Compliance Checklist, v1", value: 5, effort: 3, quadrant: "Major Project", bucket: "70 Core",
     rationale: "First slice (week 1) is the applicable-checks filter, which targets the 14.6-min step. Second slice (week 3) is the pre-filled single screen, which targets the 48% completion.",
-    metric: "Primary: compliance completion, 48% → ≥65%",
+    metric: "Primary: compliance completion, 48% → ≥65%. Secondary: time within the step, 14.6 → ≤7.3 min",
     ships: "Slice 1 (week 1): compliance screen shows only regional-fleet checks, to the 3 pilot accounts. Slice 2 (week 3): single-screen compliance form, pre-filled, to the 3 pilot accounts.",
-    done: "Slice 1: all 3 accounts use it, and step time is reported against the 14.6-min baseline. Slice 2: at least 50 compliance logs are measured by the end of week 4 (the M3 decision threshold)." },
+    done: "Slice 1: all 3 accounts use it, and step time is reported against the 14.6-min baseline. Week-4 pilot gate: at least 50 compliance logs measured (directional sample). Pass = completion ≥65% and audit pass rate for the pilot accounts not below the pre-pilot baseline, compared in weeks 3 and 4. Otherwise apply the M3 pivot/kill rules." },
   { id: "B5", lane: "now", name: "Step Progress Indicator", value: 4, effort: 1, quadrant: "Quick Win", bucket: "70 Core",
     rationale: "Targets the 23-point drop after Assign Routes (71% → 48%), which the primary metric measures.",
-    metric: "Primary: compliance completion, 48% → ≥65%",
+    metric: "Step-entry rate: Assign Routes → Log Compliance Checks, 71% → 48%",
     ships: "Dispatch workflow shows where the coordinator is, including the Assign Routes → Log Compliance Checks step, to the 3 pilot accounts, in week 2.",
     done: "All 3 accounts see it, and the 23-point drop (71% → 48%) is reported against the pilot baseline." },
   { id: "B1", lane: "next", name: "One-Click Compliance Checklist, full rollout", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core",
