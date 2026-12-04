@@ -33,9 +33,11 @@
   .card.open .detail { display: block; }
   .detail p { margin: 0 0 8px; }
   .detail .label { font-weight: 600; color: var(--muted); }
+  .detail a { color: var(--accent); }
   table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--surface); }
   th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
   th { color: var(--muted); font-weight: 600; }
+  code { font-size: 13px; }
 </style>
 </head>
 <body>
@@ -44,14 +46,14 @@
     <h1>RouteLogic Velocity · Now / Next / Later</h1>
     <p class="sub">Generated from the scoring in <code>roadmap-prd-prototype.md</code>. Select a card to see its detail.</p>
   </div>
-  <button class="theme" id="theme" type="button" aria-label="Switch between light and dark theme">Dark theme</button>
+  <button class="theme" id="theme" type="button" aria-pressed="false" aria-label="Switch to dark theme">Dark theme</button>
 </header>
 
-<div class="mix"><strong>Now lane mix (70 / 20 / 10):</strong> 100 / 0 / 0 actual. Both Now items are Core; no Adjacent or Explore item reaches Value 4–5. Backlog: 80 / 10 / 10; Core is now above the 70% target.</div>
+<div class="mix"><strong>Now lane mix (70 / 20 / 10):</strong> 100 / 0 / 0 actual. Both Now items are Core; no Adjacent or Explore item reaches Value 4–5. Backlog (10 items): 60 / 30 / 10.</div>
 
 <h2>Now</h2>
 <div class="lane" id="lane-now"></div>
-<p class="note"><strong>Enabling work (not a backlog item; one engineer, week 1):</strong> log server timestamps for reassignment sent and push delivered, plus route-change errors and Assign Routes completion, for the 3 pilot accounts. Done before B6 goes live.</p>
+<p class="note"><strong>Enabling work (not a backlog item; CS lead and designer, week 1):</strong> capture the pre-pilot baselines for the guardrails, audit pass rate and Assign Routes completion (71%). Done before B1b goes live.</p>
 
 <h2>Next</h2>
 <div class="lane" id="lane-next"></div>
@@ -66,106 +68,115 @@
 </table>
 
 <script>
+const METRICS = "../03-analytics/hypothesis-and-metrics.md";
 const ITEMS = [
-  { id: "B6", lane: "now", name: "Driver Alert Notifications", value: 5, effort: 2, quadrant: "Quick Win", bucket: "70 Core",
-    rationale: "Directly shortens push delivery time (BUG-2044: 8–15 min with no push). The only item that moves the primary metric.",
-    metric: "Primary (M3): median time from reassignment sent to push delivered to the driver's device.",
-    ships: "Push alerts on route changes to the 3 pilot drivers, in week 2.",
-    done: "Live for the 3 pilot accounts, and the median push delivery time is reported against the baseline." },
-  { id: "B1a", lane: "now", name: "Compliance step-time measurement (v1 of B1)", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core",
-    rationale: "Largest measured compliance gap (14.6 vs 3.0 min; 48% reach the step). Serves the stated compliance goal; does not move the primary metric.",
-    metric: "Not the M3 primary metric. Compliance step time (14.6 min vs 3.0 min benchmark) and reach rate (48%).",
-    ships: "The compliance step time logged for the 3 pilot accounts, in weeks 1–2, with no form yet.",
-    done: "A baseline exists, so the B1 form can be scoped against it." },
-  { id: "B1", lane: "next", name: "One-Click Compliance Checklist (full rollout)", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core",
-    rationale: "Builds the form once the v1 baseline shows the step time is worth fixing.",
-    metric: "Compliance step time and reach rate, as for B1a.",
-    scope: "A pre-filled form for the 3 pilot accounts, once B1a's baseline shows the step time is worth fixing." },
-  { id: "B4", lane: "next", name: "Mobile-First Coordinator Dashboard", value: 4, effort: 4, quadrant: "Major Project", bucket: "70 Core",
-    rationale: "Protects the Assign Routes completion guardrail (71%). Does not move the primary metric.",
-    metric: "Guardrail (M3): Assign Routes completion (71%) must not drop more than 3 points.",
-    scope: "Core dispatch, compliance, and handoff in 2 taps, to protect the Assign Routes guardrail." },
-  { id: "B5", lane: "later", name: "Step Progress Indicator", value: 2, effort: 1, quadrant: "Fill-In", bucket: "70 Core",
-    rationale: "Helps visibility but does not move the primary metric. A distraction this quarter.",
-    metric: "No direct metric.",
-    outcome: "Coordinators can see where they are in the dispatch workflow.", source: "M2 journey map." },
-  { id: "B9", lane: "later", name: "Compliance Audit Trail Export", value: 3, effort: 2, quadrant: "Fill-In", bucket: "70 Core",
-    rationale: "Serves regulatory audits, which the compliance-friction goal does not require in the pilot's first 4 weeks.",
-    metric: "No direct metric.",
-    outcome: "One-click PDF for regulatory audits.", source: "Legal/CS (unverified)." },
+  { id: "B1b", lane: "now", name: "Applicable-checks filter", value: 4, effort: 1, quadrant: "Quick Win", bucket: "70 Core",
+    rationale: "Shows only the checks that apply to regional fleets. Targets the 14.6-min step and the 48% completion directly.",
+    metric: "Primary: compliance completion, 48% → ≥65%",
+    ships: "Compliance screen shows only regional-fleet checks, to the 3 pilot accounts, in week 1.",
+    done: "All 3 accounts use it, and the step time is reported against the 14.6-min baseline." },
+  { id: "B1a", lane: "now", name: "One-Click Compliance Checklist, v1", value: 5, effort: 3, quadrant: "Major Project", bucket: "70 Core",
+    rationale: "Single-screen form pre-filled from data already in RouteLogic. First slice of B1, and the largest measured compliance gap.",
+    metric: "Secondary: median step time, 14.6 → ≤7.3 min",
+    ships: "Single-screen compliance form, pre-filled, to the 3 pilot accounts, in week 3.",
+    done: "At least 50 compliance logs are measured by the end of week 4 (the M3 decision threshold)." },
+  { id: "B1", lane: "next", name: "One-Click Compliance Checklist, full rollout", value: 4, effort: 3, quadrant: "Major Project", bucket: "70 Core",
+    rationale: "Built after v1 shows the flow reaches the ≥65% target in the pilot. Keeps the full manager suite.",
+    metric: "Primary: compliance completion, 48% → ≥65%",
+    scope: "Extend the pre-filled form to all coordinators once v1 reaches ≥65% completion in the pilot." },
+  { id: "B5", lane: "later", name: "Step Progress Indicator", value: 3, effort: 1, quadrant: "Fill-In", bucket: "70 Core",
+    rationale: "Cheap, and it may help the 23-point drop after Assign Routes, but it does not move the primary metric by itself.",
+    metric: "Guardrail: Assign Routes completion (71%)",
+    outcome: "Coordinators can see where they are in the dispatch workflow.",
+    source: "M2 journey map and M3 drop-off data." },
+  { id: "B6", lane: "later", name: "Driver Alert Notifications", value: 3, effort: 2, quadrant: "Fill-In", bucket: "70 Core",
+    rationale: "Addresses reassignment friction (BUG-2044). M3 moves reassignment push and board lag to the next cycle, after instrumentation.",
+    metric: "Out of scope for this bet (next cycle)",
+    outcome: "Drivers are alerted to route changes, so reassignments reach them without a WhatsApp message.",
+    source: "M2 moment of misery (BUG-2044). Next cycle, after instrumentation." },
+  { id: "B9", lane: "later", name: "Compliance Audit Trail Export", value: 3, effort: 2, quadrant: "Fill-In", bucket: "20 Adjacent",
+    rationale: "Adds a PDF export for regulators. It does not shorten logging, so it does not move completion.",
+    metric: "Guardrail: audit pass rate (must not drop)",
+    outcome: "One-click PDF for regulatory audits.",
+    source: "Not recorded in the repo; confirm with the CS lead." },
   { id: "B10", lane: "later", name: "In-App Coordinator Training", value: 2, effort: 2, quadrant: "Fill-In", bucket: "70 Core",
-    rationale: "Onboarding for new coordinators. The repo has no evidence of new-coordinator churn.",
-    metric: "No direct metric.",
-    outcome: "Guided onboarding for new coordinators.", source: "CS (unverified)." }
+    rationale: "Onboarding for new coordinators. The repo has no evidence of new-coordinator drop-off.",
+    metric: "Not tied to the primary metric",
+    outcome: "Guided onboarding for new coordinators.",
+    source: "Not recorded in the repo; confirm with the CS lead." }
+];
+const CUTS = [
+  ["B2", "Smart Daily Report Auto-Fill", "Time Sinker (Value 3, Effort 4). The AI approach is unproven, and reporting is used by 8% of coordinators. The \"no\": no AI-generated reports this pilot."],
+  ["B3", "Shift Handoff Wizard", "Time Sinker (Value 3, Effort 3). Handoff costs +7 min/day, but it is not compliance. The \"no\": no new handoff flow this pilot."],
+  ["B4", "Mobile-First Coordinator Dashboard", "Time Sinker (Value 3, Effort 5). New channel with no coordinator evidence for mobile. The \"no\": no new channel this quarter."],
+  ["B7", "Contextual AI ETA Display", "Time Sinker (Value 2, Effort 3). Low adoption and no link to compliance. The \"no\": no new AI features this pilot."],
+  ["B8", "Fleet Analytics Manager View", "Time Sinker (Value 2, Effort 4). Built for managers, not the coordinator persona. The \"no\": no executive dashboards this quarter."]
 ];
 
-const CUT = [
-  { id: "B3", name: "Shift Handoff Wizard", reason: "Time Sinker (Value 3, Effort 3). Saves ~6.8 min/day, but not on the primary metric. The \"no\": no new handoff flow in this pilot." },
-  { id: "B2", name: "Smart Daily Report Auto-Fill", reason: "Time Sinker (Value 3, Effort 4). The daily report costs +7 min (M3), but the AI approach is unproven and not on the primary metric. The \"no\": no AI-generated reports this pilot." },
-  { id: "B7", name: "Contextual AI ETA Display", reason: "Time Sinker (Value 2, Effort 3). Existing feature with low adoption (11% in the brief, 23% in M3), and no link to the primary metric. The \"no\": no new AI features this pilot." },
-  { id: "B8", name: "Fleet Analytics Manager View", reason: "Time Sinker (Value 2, Effort 4). Built for managers and executives, not the coordinator persona. The \"no\": no executive dashboards this quarter." }
-];
-
-function chips(item) {
-  return `<div class="chips">
-    <span class="chip">Value ${item.value}</span>
-    <span class="chip">Effort ${item.effort}</span>
-    <span class="chip">${item.quadrant}</span>
-    <span class="chip">${item.bucket}</span>
-  </div>`;
-}
-
-function detailHtml(item) {
-  let extra;
-  if (item.lane === "now") {
-    extra = `<p><span class="label">What ships and when:</span> ${item.ships}</p>
-             <p><span class="label">Done when:</span> ${item.done}</p>`;
-  } else if (item.lane === "next") {
-    extra = `<p><span class="label">Scope:</span> ${item.scope}</p>`;
-  } else {
-    extra = `<p><span class="label">Outcome:</span> ${item.outcome}</p>
-             <p><span class="label">Request from:</span> ${item.source}</p>`;
-  }
-  return `<p><span class="label">Rationale:</span> ${item.rationale}</p>
-          <p><span class="label">Metric link:</span> ${item.metric}</p>
-          ${extra}`;
-}
-
-function render(lane, containerId) {
-  const box = document.getElementById(containerId);
-  ITEMS.filter(i => i.lane === lane).forEach(item => {
-    const card = document.createElement("div");
-    card.className = "card";
-    card.tabIndex = 0;
-    card.setAttribute("role", "button");
-    card.setAttribute("aria-expanded", "false");
-    card.innerHTML = `<h3>${item.id} · ${item.name}</h3>${chips(item)}<div class="detail">${detailHtml(item)}</div>`;
-    const toggle = () => {
-      const open = card.classList.toggle("open");
-      card.setAttribute("aria-expanded", String(open));
-    };
-    card.addEventListener("click", toggle);
-    card.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
-    box.appendChild(card);
+function card(item) {
+  const el = document.createElement("div");
+  el.className = "card";
+  el.setAttribute("role", "button");
+  el.setAttribute("tabindex", "0");
+  el.setAttribute("aria-expanded", "false");
+  const h = document.createElement("h3");
+  h.textContent = item.id + " · " + item.name;
+  const chips = document.createElement("div");
+  chips.className = "chips";
+  [`Value ${item.value}`, `Effort ${item.effort}`, item.quadrant, item.bucket].forEach(t => {
+    const c = document.createElement("span");
+    c.className = "chip";
+    c.textContent = t;
+    chips.appendChild(c);
   });
+  const d = document.createElement("div");
+  d.className = "detail";
+  const lines = [];
+  lines.push(`<p>${item.rationale}</p>`);
+  if (item.ships) lines.push(`<p><span class="label">Ships:</span> ${item.ships}</p>`);
+  if (item.done) lines.push(`<p><span class="label">Done when:</span> ${item.done}</p>`);
+  if (item.scope) lines.push(`<p><span class="label">Scope:</span> ${item.scope}</p>`);
+  if (item.outcome) lines.push(`<p><span class="label">Outcome:</span> ${item.outcome}</p>`);
+  if (item.source) lines.push(`<p><span class="label">Request source:</span> ${item.source}</p>`);
+  lines.push(`<p><span class="label">Metric:</span> <a href="${METRICS}">${item.metric}</a></p>`);
+  d.innerHTML = lines.join("");
+  el.append(h, chips, d);
+  const toggle = () => {
+    const open = el.classList.toggle("open");
+    el.setAttribute("aria-expanded", String(open));
+  };
+  el.addEventListener("click", e => { if (e.target.tagName !== "A") toggle(); });
+  el.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+  });
+  return el;
 }
 
-render("now", "lane-now");
-render("next", "lane-next");
-render("later", "lane-later");
+for (const lane of ["now", "next", "later"]) {
+  const host = document.getElementById("lane-" + lane);
+  ITEMS.filter(i => i.lane === lane).forEach(i => host.appendChild(card(i)));
+}
 
-document.getElementById("cut-body").innerHTML = CUT.map(c =>
-  `<tr><td>${c.id}</td><td>${c.name}</td><td>${c.reason}</td></tr>`).join("");
+const cutBody = document.getElementById("cut-body");
+for (const [id, name, reason] of CUTS) {
+  const tr = document.createElement("tr");
+  [id, name, reason].forEach(t => {
+    const td = document.createElement("td");
+    td.textContent = t;
+    tr.appendChild(td);
+  });
+  cutBody.appendChild(tr);
+}
 
 const themeBtn = document.getElementById("theme");
-function applyTheme(t) {
-  document.documentElement.setAttribute("data-theme", t);
-  themeBtn.textContent = t === "dark" ? "Light theme" : "Dark theme";
-}
 themeBtn.addEventListener("click", () => {
-  applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+  const root = document.documentElement;
+  const dark = root.getAttribute("data-theme") !== "dark";
+  root.setAttribute("data-theme", dark ? "dark" : "light");
+  themeBtn.textContent = dark ? "Light theme" : "Dark theme";
+  themeBtn.setAttribute("aria-pressed", String(dark));
+  themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
 });
-applyTheme(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 </script>
 </body>
 </html>
