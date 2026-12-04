@@ -20,7 +20,7 @@ _Scored backlog, Now / Next / Later lanes, and the cut list. Clickable version: 
 | B1b | Compliance checks filtered to regional-fleet checks only (config change) | 4 | 1 | Quick Win | 70 Core | Now | Removes checks built for global shipping (assumption to validate in the pilot). Moves completion and step time with low effort |
 | B1 | One-Click Compliance Checklist, full rollout (all coordinators) | 4 | 3 | Major Project | 70 Core | Next | Built after v1 shows the flow reaches the ≥65% target in the pilot. Keeps the full manager suite |
 | B2 | Smart Daily Report Auto-Fill | 3 | 4 | Time Sinker | 10 Explore | Cut | AI approach unproven at Effort 4. Reporting is used by only 8% of coordinators (M3) and is not on the primary metric |
-| B3 | Shift Handoff Wizard | 3 | 3 | Time Sinker | 70 Core | Cut | Handoff costs +7 min/day (M3), but it is not compliance, and effort exceeds value for this pilot |
+| B3 | Shift Handoff Wizard | 3 | 3 | Time Sinker | 70 Core | Cut | Saves ~6.8 min/day (backlog), but it is not compliance, and effort exceeds value for this pilot |
 | B4 | Mobile-First Coordinator Dashboard | 3 | 5 | Time Sinker | 20 Adjacent | Cut | New channel with no coordinator evidence for mobile use. Effort 5 for a 4-week pilot |
 | B5 | Step Progress Indicator | 3 | 1 | Fill-In | 70 Core | Later | Cheap, and it may help the 23-point drop after Assign Routes, but it does not move the primary metric by itself |
 | B6 | Driver Alert Notifications | 3 | 2 | Fill-In | 70 Core | Later | Addresses the reassignment friction (BUG-2044), but M3 moves reassignment push and board lag to the next cycle, after instrumentation |
@@ -58,7 +58,7 @@ Team capacity this cycle: 2 engineers for 4 weeks. One major project (its first 
 | ID | Feature | Reason |
 |---|---|---|
 | B2 | Smart Daily Report Auto-Fill | Time Sinker (Value 3, Effort 4). The AI approach is unproven, and reporting is used by 8% of coordinators. The "no": no AI-generated reports this pilot |
-| B3 | Shift Handoff Wizard | Time Sinker (Value 3, Effort 3). Handoff costs +7 min/day, but it is not compliance. The "no": no new handoff flow this pilot |
+| B3 | Shift Handoff Wizard | Time Sinker (Value 3, Effort 3). Saves ~6.8 min/day, but it is not compliance and Effort 3 outweighs the value for this pilot. The "no": no new handoff flow this pilot |
 | B4 | Mobile-First Coordinator Dashboard | Time Sinker (Value 3, Effort 5). New channel with no coordinator evidence for mobile. The "no": no new channel this quarter |
 | B7 | Contextual AI ETA Display | Time Sinker (Value 2, Effort 3). Low adoption and no link to compliance. The "no": no new AI features this pilot |
 | B8 | Fleet Analytics Manager View | Time Sinker (Value 2, Effort 4). Built for managers, not the coordinator persona. The "no": no executive dashboards this quarter |
