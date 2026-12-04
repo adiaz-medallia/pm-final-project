@@ -79,91 +79,94 @@ Seven items, Cut excluded: B1 (counted once, covering B1a in Now and the full ro
 
 ## PRD snippets
 
-**One-Click Compliance Checklist, v1 (B1a)** · Author: Me · Status: Draft · Target: Pilot prototype (3 accounts, 4 weeks)
+**One-Click Compliance Checklist v1 (B1a)** · Author: Me · Status: Draft · Target: High-Fidelity Prototype
 
 ### 1. The big picture
 
-**Vision:** Coordinators log compliance checks in RouteLogic as part of the daily workflow, right after they assign routes, in a fraction of today's time, and nobody skips it.
+**Vision:** Coordinators finish compliance logging right after they assign routes, in ≤7.3 minutes instead of 14.6, with every required check confirmed and nothing filled in by guesswork.
 
-**Press release.** Coordinators now complete compliance logging on one pre-filled screen, right after assigning routes. Today the step takes 14.6 minutes and only 48% of coordinators reach it in the platform; the rest finish it late, off-platform, or never. The simplified flow pre-fills what RouteLogic already knows, shows only the checks that apply to regional fleets, and keeps every required check and audit field. Managers keep the full compliance suite.
+**Press release.** After assigning routes, a coordinator now opens the compliance checklist from the Assign Routes step. Checks that RouteLogic already holds data for are pre-filled from route data, and only the regional-fleet checks are shown. The coordinator confirms the list in one action once every check is on screen. Today the log takes 14.6 minutes against a 3-minute benchmark, only 48% of coordinators reach it, and the rest finish it late, off-platform, or never. The drop from 71% at Assign Routes to 48% at the compliance step is the biggest loss in the workflow.
 
-**Problem.** Logging compliance checks takes coordinators nearly 5x the 3-minute benchmark. Of the coordinators who assign routes (71%), 23 points drop before they log compliance (48%). The step is the largest gap in the coordinator workflow and the largest driver of the 31 minutes per day lost to workarounds.
+Nothing is skipped or invented. A check with no data in RouteLogic shows "needs input" and blocks submit until the coordinator enters a value. A check the coordinator cannot confirm can be flagged as an exception with a reason. Each log writes the same audit record as today, so the audit pass rate holds at its pre-pilot baseline.
 
 **Success metrics**
-- **Primary:** compliance logging completion rate (share of coordinators who reach Log Compliance Checks in the daily workflow). 48% → ≥65% (target from the M3 hypothesis).
-- **Secondary:** median time to log compliance checks. 14.6 → ≤7.3 min.
-- **Guardrail 1:** audit pass rate must not drop. Baseline is measured before the pilot. Compliance is simplified, not removed, because it is regulatory.
-- **Guardrail 2:** Assign Routes completion (71%) must not drop more than 3 points (below 68%). This tolerance is proposed.
+- **Primary:** compliance logging completion rate (share of coordinators who reach Log Compliance Checks in the daily workflow): 48% → ≥65%.
+- **Secondary:** median time from opening the checklist to submitting it: 14.6 → ≤7.3 min.
+- **Guardrail:** audit pass rate must not drop from its pre-pilot baseline. Assign Routes completion (71%) must stay at or above 68%.
 
 ### 2. The details
 
 **User stories**
-1. **As a coordinator**, I want to log compliance checks on one pre-filled screen right after I assign routes, **so that** I finish the daily workflow in RouteLogic instead of leaving for WhatsApp or a paper form.
-   - *Acceptance:* the screen opens from the Assign Routes completion step with no re-entry of route, driver, or vehicle data that RouteLogic already holds.
-2. **As a coordinator**, I want to see only the checks that apply to my regional fleet, **so that** I don't work through checks built for global shipping.
-   - *Acceptance:* the check list shows the regional-fleet checks only. The full list stays available to managers.
-3. **As a manager**, I want the audit record to hold the same required fields as today, **so that** the audit pass rate does not drop.
-   - *Acceptance:* every submitted log has every required check and audit field. A log that is missing one cannot be submitted.
+1. **As a coordinator** who has just assigned routes, I want to confirm the pre-filled checks in one action, **so that** I finish the step in ≤7.3 minutes instead of 14.6.
+   - *Acceptance:* "Confirm All" is enabled only when every check is visible on screen. One action confirms all pre-filled checks. Open-to-submit time is recorded for every log.
+2. **As a coordinator** on a regional fleet, I want to see only the checks that apply to my fleet and flag any check I cannot confirm, **so that** I don't work through global-shipping checks and an exception is recorded, not hidden.
+   - *Acceptance:* the list shows regional-fleet checks only. Each check has a "Flag as exception" control. A flagged check is listed as an exception on the confirmation screen.
+3. **As a coordinator** when RouteLogic has no data for a check, I want to be told it needs input, **so that** no log is submitted with a value I didn't enter or RouteLogic didn't hold.
+   - *Acceptance:* a check with no data shows "needs input" and blocks submit. Nothing is auto-filled. The field must be entered by the coordinator.
 
 **Screens to build (exactly 3)**
-1. **Entry point: Assign Routes completion.** Elements: a "Log compliance checks" action shown once routes are assigned, and the route count for the day.
-2. **Core: pre-filled compliance checklist (single screen).** Elements: pre-filled fields with their source, the regional-fleet check list, the required-field indicator, and a "Save draft" action.
-3. **Confirmation: submitted log.** Elements: a confirmation with the time taken, the completed status shown on the daily workflow, and the log ID for audit.
+1. **Entry point: Assign Routes completion with progress indicator.** Elements: progress indicator showing Assign Routes complete and "Log compliance checks" as the next step, the day's route count, and a "Log compliance checks" button.
+2. **Feature core: compliance checklist (single screen).** Elements: the regional-fleet check list; per check, the pre-filled value or a "needs input" tag, a source label (Should), and a "Flag as exception" control with a reason field (Should); a required-field indicator; "Confirm All," disabled until every check is on screen; "Save draft" (Should); "Submit log," blocked while any required check is unresolved.
+3. **Success/confirmation: submitted log.** Elements: "Logged" confirmation, time taken (open to submit), log ID, exceptions listed with their reasons, and daily workflow status "Compliance: complete."
 
 **Functional requirements (measurable)**
-1. Every check that RouteLogic can fill from existing data is pre-filled on the first load of the screen. Pre-filled fields are visibly marked as filled and can be edited.
-2. The screen shows only regional-fleet checks for coordinator accounts. The check list is configured per account, so it can be changed without a release.
-3. A submitted log cannot be saved with a required check empty.
-4. The server records the time the screen opened and the time of submission, so the secondary metric (median time) can be computed.
-5. A completed log is written to the same audit record as today. Audit pass rate is measured on those records.
-6. The screen reads the current route state at submission, so the pre-filled values match the routes the coordinator assigned that day.
+1. "Log compliance checks" is reachable from the Assign Routes completion screen in one tap.
+2. Every check RouteLogic holds data for is pre-filled on open. The check list shows only regional-fleet checks for each account, set by configuration, not in the app.
+3. "Confirm All" is enabled only when every check is visible on screen. It confirms all pre-filled checks in one action. A check cannot be confirmed without being seen.
+4. Any check with no data in RouteLogic shows "needs input." Submit is blocked until the coordinator enters a value. RouteLogic never auto-fills or infers a missing value.
+5. Submit is blocked while any required check is unconfirmed or needs input. A check flagged as an exception keeps its source value and counts as resolved. A successful submit writes the same audit record and fields as today, and lists each exception with its reason.
+6. Each log records the time the checklist opened, the time of submission, and its completion status, so completion (48% → ≥65%) and median time (14.6 → ≤7.3 min) can be computed.
+7. A flagged exception keeps the check's source value. It is never silently overwritten.
 
 **Smart behaviors (If → Then)**
 
 | Situation | Outcome |
 |---|---|
-| A check can be pre-filled from existing data | Pre-filled and marked as filled. The coordinator confirms or edits it. |
-| A check cannot be pre-filled | The field is empty and required. The coordinator enters it. |
-| The coordinator leaves the screen before submitting | The draft is saved. The daily workflow shows "Compliance: draft." |
-| The coordinator submits with a required check empty | Submit is blocked, and the empty check is highlighted. |
-| The coordinator's account is a manager account | The full compliance suite is shown, unchanged. |
-| Submit fails on the server | The draft is kept, and the coordinator sees "Not saved: try again." No partial log is written. |
+| Check has data from route assignment | Pre-filled with its value. Confirmed by "Confirm All" or left as an exception. |
+| Check has no data in RouteLogic | "Needs input." Submit blocked. Nothing auto-filled. |
+| Coordinator hasn't scrolled to every check | "Confirm All" stays disabled, with the hint "Scroll to see every check." |
+| Coordinator flags a check as an exception | The check is listed as an exception on the confirmation screen, with its reason if given (Should). |
+| Coordinator leaves before submitting | Draft kept (Should). The daily workflow shows "Compliance: draft." |
+| Submit fails on the server | Nothing partial is written. Draft kept. "Not saved: try again." |
+| Account is a manager account | Full compliance suite, unchanged. |
 
 **Technical constraints (what not to build)**
-- No change to the manager compliance suite in this build.
-- No new AI-generated compliance content. Pre-filled values come from data RouteLogic already holds.
-- No new login, account, or permission flow.
+- No external APIs. No login, and no new account or permission flow.
+- No AI-generated or inferred check values, and no AI-written text.
 - Prototype: `useState` only, with no network calls.
-- Not in this build: reassignment push to drivers (B6, BUG-2044), board lag (BUG-2072), offline or crash reliability (BUG-2031, 2050, 2061), audit PDF export (B9).
+- No in-app editing of the check list. The regional-fleet list is set by configuration.
+- No offline mode.
 
 ### 3. The logistics
 
 **Features out (from Won't have)**
-- Driver alerts and reassignment push (B6). Next cycle, after instrumentation.
-- Compliance audit trail export (B9).
-- Full redesign of the manager compliance suite.
+- Reassignment push and driver alerts (B6). Later, after reassignment instrumentation.
+- Changes to the manager compliance suite.
+- Compliance audit trail PDF export (B9).
+- AI-generated check content or AI-drafted reports (B2).
+- In-app editing of the check list.
+- Offline mode, and crash and reliability fixes (BUG-2031, 2050, 2061).
+- New login or permission flows.
+- In-app coordinator training (B10).
 
 **Edge cases**
-- **A pre-filled value is wrong.** The coordinator edits it. The edit is recorded in the audit record.
-- **Regional-fleet check list is wrong for an account.** The list is configured per account. It is changed by configuration, not a code change, and that change is logged.
-- **Coordinator has no routes assigned yet.** The screen is not offered, so there is nothing to submit.
+- **Pre-filled value is wrong.** The coordinator flags the check as an exception with a reason. The source value is kept, not overwritten.
+- **Data missing for a required check.** "Needs input," and submit is blocked until the coordinator enters a value. A missing value cannot be flagged as an exception, so it cannot be submitted empty.
+- **Coordinator taps "Confirm All" before every check is visible.** The control is disabled. Nothing is confirmed.
+- **Server fails at submit.** No partial log is written. The draft is kept, and the coordinator sees "Not saved: try again."
+- **Safety and hallucination guard.** Every value on screen comes from a RouteLogic record. A missing value is "needs input," never filled from a guess, a default, or a generated value.
 
 **Decision log (scope-protecting choices)**
-1. **Simplify, don't remove.** Compliance is regulatory. The flow changes what is shown and pre-filled. It does not drop required checks.
-2. **Regional-fleet checks only, for coordinators.** This is the stated assumption from M3 (checks built for global shipping), and the pilot validates it. The pivot rule covers the case where it is wrong.
-3. **Reassignment push is out of this build.** It is a real friction (BUG-2044), but it does not move the compliance metric. It is the next bet, after instrumentation.
+1. **"Confirm All" requires every check on screen, and no check is confirmed blind.** This protects the audit pass rate guardrail. The cost is a few seconds of scrolling against the ≤7.3-min target, which the pilot measures.
+2. **Missing data blocks submit and is never auto-filled.** A log with an invented value is a regulatory failure. The cost is extra time on the rare missing-data case. The pilot measures how often that happens.
 
-**Evals (four targets)**
-1. **Primary:** compliance completion rises from 48% to ≥65% in the pilot.
-2. **Secondary:** median time to log compliance checks falls from 14.6 to ≤7.3 min.
-3. **Guardrail:** audit pass rate does not drop from its pre-pilot baseline. Assign Routes completion stays at or above 68%.
-4. **Safety trigger:** zero logs submitted with a required check empty. Any occurrence is a blocker.
-
-**Decision window (from the M3 hypothesis)**
-4-week pilot with at least 50 compliance logs measured (proposed threshold). Scale if completion reaches ≥65% and both guardrails hold. Pivot if completion or time improves but misses target (revisit which checks are shown and what is pre-filled). Kill if completion does not improve, or if audit pass rate or Assign Routes completion drops beyond tolerance. If fewer than 50 logs are measured in 4 weeks, extend by 2 weeks. If the minimum is still not reached, treat low usage as a negative signal and kill.
+**Evals (three targets)**
+1. **Time-on-task and completion:** median time from open to submit falls from 14.6 to ≤7.3 min, and completion rises from 48% to ≥65%, over the 4-week pilot (at least 50 logs measured).
+2. **Accuracy and guardrails:** audit pass rate does not fall below its pre-pilot baseline. Assign Routes completion stays at or above 68% (71% minus 3 points).
+3. **Safety trigger:** zero logs submitted with a required check that was auto-filled, unconfirmed, or missing. Any occurrence is a blocker.
 
 ## Wireframes / prototype
 
 _A visual or interactive model of your proposed solution._
 
-The clickable prototype [prototype.html](prototype.html) still shows the reassignment push from the earlier draft. It needs a rebuild to show the compliance checklist described above before it is linked as the prototype for this PRD.
+Prototype: `04-roadmap/prototype.html`. It demonstrates the B1a core flow from Assign Routes: "Confirm All" is enabled only after every check is on screen, a check with no data shows "needs input" and blocks submit, and a flagged exception is submitted with its reason.
