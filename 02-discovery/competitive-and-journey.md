@@ -1,9 +1,9 @@
 # Competitive Analysis & Journey Map (Module 2)
 
 ## Responses
-- **Role, who are you solving for? (the specific user segment or profile):** A Fleet Coordinator at a mid-size 3PL who coordinates routes and driver assignments in real time, often on the night shift.
+- **Role, who are you solving for? (the specific user segment or profile):** Fleet Coordinators, who coordinates routes and driver assignments in real time.
 - **Goal, what is this user ultimately trying to achieve?:** Reassign stops and see an accurate picture of the fleet, so drivers go to the right place the first time.
-- **Friction, the main barrier (moment of misery) stopping them from succeeding:** They reassign a route and the driver doesn’t see it for 10–15 minutes, by which point they’ve “driven the wrong way.” Driver status on their dashboard lags up to an hour, showing delivered stops as “in progress.” Their words: “I can’t trust the board,” and “We keep a WhatsApp group as the real system.” So they run live operations in WhatsApp, and RouteLogic becomes an after-the-fact record.
+- **Friction, the main barrier (moment of misery) stopping them from succeeding:** Fleet Coordinators reassign a route and the driver doesn’t see it for 10–15 minutes, by which point they’ve “driven the wrong way.” Driver status on their dashboard lags up to an hour, showing delivered stops as “in progress.” Their words: “I can’t trust the board,” and “We keep a WhatsApp group as the real system.” So they run live operations in WhatsApp, and RouteLogic becomes an after-the-fact record.
 - **External tools, the outside platforms or tools the user is forced to use:** WhatsApp
 - **The process, the 3 to 5 manual steps the user takes to get the job done:**
   1. Decide the reassignment in RouteLogic. They change the route in the platform.
