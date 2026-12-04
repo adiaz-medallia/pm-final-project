@@ -6,9 +6,15 @@
 
 ## Responses
 
-- **The "Now" feature I'm scoping (name + one-line core description):** Driver Alert Notifications (B6). A coordinator's reassignment is pushed to the driver's device the moment it's sent, including when the app is closed or the phone is locked.
-- **My finalized Must-Haves (after overriding the AI):** (1) The push fires immediately when a coordinator sends a reassignment, with no batching. (2) The push reaches the driver when the app is closed or the phone is locked.
-- **What I demoted from Must → Should/Won't, and why:** The alert naming what changed, driver acknowledgment, and retry on failed delivery. Removing any of them still lets the driver see the change, which is what the primary metric measures.
-- **One thing my PRD makes explicit that a vague brief would have missed:** The decision rule. It sets the scale, pivot, and kill thresholds.
-- **Where the prototype revealed a gap in my PRD logic (what I updated):** Add a timeout rule. The PRD said an offline driver's push is "queued by the provider" and the coordinator sees "Pending," but it never said how long "Pending" lasts or when it becomes "Not delivered." I added a 10-minute timeout (proposed) to the PRD's Smart Behaviors.
-- **My shareable prototype URL:** https://github.com/adiaz-medallia/pm-final-project/blob/main/04-roadmap/prototype.html
+- **The "Now" feature I'm scoping (name + one-line core description):** One-Click Compliance Checklist, v1 (B1a). A coordinator logs compliance checks on one pre-filled screen right after assigning routes, for regional fleets only.
+- **My finalized Must-Haves (after overriding the AI):** (1) Every check RouteLogic can fill from existing data is pre-filled. (2) A log cannot be submitted with a required check empty. (3) The audit record keeps every required check and audit field that the current flow writes.
+- **What I demoted from Must → Should/Won't, and why:** Demoted to Won't: the manager compliance suite redesign, and audit PDF export (B9). Neither shortens the coordinator's logging step, which is the primary metric. The "Save draft" action is Should. It protects against losing work, but the pilot metric does not depend on it.
+- **One thing my PRD makes explicit that a vague brief would have missed:** Simplify, don't remove. Compliance is regulatory, so the flow changes what is shown and pre-filled, and no required check is dropped. The audit pass rate guardrail depends on this.
+- **Where the prototype revealed a gap in my PRD logic (what I updated):** The PRD assumed every check can be pre-filled. The prototype shows some checks (cargo documents, pre-trip inspection) can only be confirmed by the coordinator. I added a smart behavior for checks that cannot be pre-filled: the field stays empty and required, and submit is blocked until it is filled.
+- **My shareable prototype URL:** https://github.com/adiaz-medallia/pm-final-project/blob/m4-prd-compliance-rebuild/04-roadmap/prototype.html
+
+## Notes for review
+
+- The check names in the prototype are illustrative. The real regional-fleet check list comes from the account configuration and is confirmed with the CS lead before the pilot.
+- The timer in the prototype is a demo clock, not a measurement. The primary metric (completion, 48% → ≥65%) and the secondary metric (median time, 14.6 → ≤7.3 min) are measured in the pilot, not in this prototype.
+- Shareable URL points to the PR branch until PR #21 is merged. Update it to `main` after the merge.
