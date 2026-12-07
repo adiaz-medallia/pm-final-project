@@ -38,8 +38,8 @@ CS: walkthrough script, and an FAQ on what changed in compliance and why audit r
 
 | KPI | Baseline | Target | Measurement window |
 |---|---|---|---|
-| Compliance logging completion inside RouteLogic (all coordinators) | 48% | ≥65% | Within 30 days of full rollout |
-| Median compliance step time | 14.6 min | ≤7.3 min | Within 30 days of full rollout |
+| Compliance logging completion inside RouteLogic (all coordinators) | 48% | ≥65% | Within 28 days (4 weeks) of full rollout |
+| Median compliance step time | 14.6 min | ≤7.3 min | Within 28 days (4 weeks) of full rollout |
 | Active coordinators using the new flow weekly | New flow (no baseline) | ≥80% of active coordinators | Weekly, by week 4 |
 | Audit pass rate (guardrail) | Pre-pilot baseline | Non-inferior (−2 pts) | Weekly, throughout |
 | Exception and override rates (watch) | Set before launch | Within pre-set bands | Weekly, throughout |
@@ -48,3 +48,4 @@ CS: walkthrough script, and an FAQ on what changed in compliance and why audit r
 - **Likely post-launch decision:**
   - **Double down** if completion holds ≥65% at scale and audit pass rate holds. Trigger: move reassignment (B6) to Now, after instrumentation.
   - **Iterate** if completion lands at 55–65%.
+  - **Kill or pivot** if completion is below 55% at the 28-day read, following the M5 kill rule.
