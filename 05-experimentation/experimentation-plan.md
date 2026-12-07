@@ -1,4 +1,18 @@
-# A/B Experiment Brief, RouteLogic (B2B)
+# Experimentation Plan
+
+## Overview
+
+A pilot A/B test of the B1a one-click compliance checklist in the three pilot accounts. It checks whether a single, pre-filled compliance screen for regional fleets moves Fleet Coordinators to log compliance in RouteLogic the same day they assign routes, instead of finishing late, off-platform or never, before any wider rollout.
+
+## What you're testing
+
+| Element | Detail |
+|---|---|
+| Hypothesis under test | B1a One-Click Compliance Checklist will increase the share of coordinator-days with the compliance log completed the same day, from 48% to ≥65% (+17 pts) within 28 days, without reducing audit pass rate or Assign Routes completion (see Hypothesis) |
+| Experiment design (A/B, etc.) | A/B, 50/50 split, randomized by coordinator within the 3 pilot accounts, via feature flag |
+| Primary metric | Share of coordinator-days on which the compliance log is completed in RouteLogic the same day |
+| Guardrail metric | Audit pass rate for the pilot accounts (non-inferiority, −2 pts); Assign Routes via Optimizer completion (≥68%) |
+| Decision rule (ship / kill / pivot) | Ship, iterate, investigate or kill, as defined in Shipping criteria. Iterate covers the pivot path: split the bundle and test pre-fill alone |
 
 ## Parameters
 | Parameter | Decision |
@@ -12,7 +26,7 @@
 | Guardrail boundary | Non-inferiority: the 95% CI lower bound of the difference in audit pass rate (variant − control) must stay above −2 pts. Monitored: pre-fill override rate and exception rate, with bands set before launch |
 | Second guardrail | Assign Routes via Optimizer completion (M3 funnel step, baseline 71%) must stay ≥68% (−3 pts); catches disruption upstream of the compliance step |
 | Minimum Detectable Effect | +17pts (48% -> 65%) |
-| Sample size per arm | ~133 coordinator-days per arm unclustered (48% → 65%, 80% power, α = 0.05). Clustered design: ~20 workdays per coordinator, assumed ICC 0.05, design effect = 1 + (20 − 1) × 0.05 = 1.95, so ~260 coordinator-days per arm. Assumption: ~10 eligible coordinators per pilot account (30 total, 15 per arm × 20 workdays = ~300 per arm), to be confirmed with the CS lead before launch. If fewer, extend the test or accept a directional read. Lifts below +17 pts are not detectable; they fall under Iterate. |
+| Sample size per arm | ~133 coordinator-days per arm unclustered (48% → 65%, 80% power, α = 0.05). Clustered design (assumption): ~20 workdays per coordinator, ICC 0.05 (assumed, no source yet), design effect = 1 + (20 − 1) × 0.05 = 1.95, so ~260 coordinator-days per arm. Coordinator count (assumption): ~10 eligible coordinators per pilot account (30 total, 15 per arm × 20 workdays = ~300 per arm), not yet confirmed; the CS lead confirms before launch. If fewer, extend the test or accept a directional read. Lifts below +17 pts are not detectable; they fall under Iterate. |
 | Traffic split | 50/50, randomized by coordinator within the 3 pilot accounts, via feature flag |
 | Test duration | 28 days, starting once B5 is live for both arms (week 2) and B1a v1 is ready; fixed read date at day 28, no interim peeking. Extend 2 weeks if the sample is not reached |
 | Significance threshold | p < 0.05 |
@@ -35,3 +49,11 @@ We will investigate if completion improves but a guardrail fails, override or ex
 We will kill if completion shows no improvement or moves negatively, and log the learning.
 
 The read date is fixed at day 28 after launch (launch once B5 is live in both arms and B1a v1 is ready). No results are reviewed before then.
+
+## Findings & decision _(after running it)_
+
+Not yet run. Fill in after the day-28 read date:
+
+- **Results vs. shipping criteria:** primary metric and CI, audit pass rate CI, Assign Routes completion, median step time, override and exception rates
+- **Decision:** ship / iterate / investigate / kill, with the criterion that triggered it
+- **Learning:** what to change in the next iteration
