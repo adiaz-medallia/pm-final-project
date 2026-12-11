@@ -94,6 +94,7 @@
       <button id="save" type="button" disabled>Save draft</button>
       <span class="tip-wrap" id="submitWrap"><button class="primary" id="submit" type="button" disabled aria-describedby="submitWhy">Submit log</button><span class="tip" id="submitWhy" role="tooltip"></span></span>
     </div>
+    <p class="hint" id="submitHint" style="display: none;"></p>
     <p class="error" id="error" role="alert"></p>
   </section>
 
@@ -247,10 +248,13 @@
     return "Resolve the open checks to submit.";
   }
 
+  // Same reason shown two ways: on hover (desktop) and as visible text (touch screens have no hover).
   function syncSubmitTip() {
     const why = submitWhy();
     $("submitWhy").textContent = why;
     $("submitWrap").classList.toggle("blocked", why !== "");
+    $("submitHint").textContent = why;
+    $("submitHint").style.display = why ? "" : "none";
   }
 
   function update() {
