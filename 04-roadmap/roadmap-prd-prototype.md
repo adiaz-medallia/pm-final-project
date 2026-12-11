@@ -8,7 +8,7 @@
 
 _Scored backlog, Now / Next / Later lanes, and the cut list. Clickable version: [roadmap.html](roadmap.html)._
 
-**Anchors used for scoring:** Persona: Coordinator. Primary metric (M3): compliance logging completion rate, 48% → ≥65%; secondary, median time to log compliance checks, 14.6 → ≤7.3 min. Guardrails: audit pass rate must not drop (baseline before the pilot); Assign Routes completion (71%) must not drop more than 3 points (proposed). Team: 2 engineers, 1 designer, 1 CS lead; 4-week pilot with 3 accounts. Stated goal: cut compliance friction.
+**Anchors used for scoring:** Persona: Coordinator. Primary metric (M3): compliance logging completion rate, 48% → ≥65%; secondary, median time to log compliance checks, 14.6 → ≤7.3 min. Guardrails: audit pass rate must not drop (baseline before the pilot); Assign Routes completion (71%) must not drop more than 3 points (proposed). Team: 2 engineers, 1 designer, 1 CS lead; pilot with 3 accounts, released week 3, read at week 7. Stated goal: cut compliance friction.
 
 **Scoring rule:** Value 1–5, Effort 1–5. Quick Win = Value 4–5 and Effort 1–2. Major Project = Value 4–5 and Effort 3–5. Fill-In = Value 1–3 and Effort 1–2. Time Sinker = Value 1–3 and Effort 3–5.
 
@@ -30,20 +30,20 @@ _Scored backlog, Now / Next / Later lanes, and the cut list. Clickable version: 
 
 ### Now
 
-Team capacity this cycle: 2 engineers for 4 weeks. One major project (B1a, shipped in two slices) plus one quick win (B5).
+Team capacity this cycle: 2 engineers for the build (weeks 1–3). One major project (B1a, built in two slices and released once) plus one quick win (B5). The pilot runs weeks 3–7, with the read at week 7.
 
-- **B1a · One-Click Compliance Checklist v1 (major project, two slices).**
-  - *Slice 1, week 1: applicable-checks filter.* Ships: the compliance screen shows only regional-fleet checks, to the 3 pilot accounts. Done when: all 3 accounts use it, and the step time is reported against the 14.6-min baseline.
-  - *Slice 2, week 3: pre-filled single screen.* Ships: a single-screen compliance form pre-filled from data already in RouteLogic, to the 3 pilot accounts.
+- **B1a · One-Click Compliance Checklist v1 (major project, two build slices, one release).**
+  - *Slice 1, week 1: applicable-checks filter.* Internal checkpoint, not released to pilot accounts. Done when: the regional-fleet filter passes QA in the build.
+  - *Slice 2, week 3: pre-filled single screen, and the release.* The full B1a v1 ships to the 3 pilot accounts at the end of week 3. This is the variant tested in M5, and the test starts at release. Done when: all 3 accounts can use it and the step time is reported against the 14.6-min baseline.
   - *Measured on:* compliance completion, and time within the step (screen open to submission).
-  - *Week-4 pilot gate:* at least 50 compliance logs measured (directional sample). Pass = completion ≥65% and audit pass rate for the pilot accounts not below the pre-pilot baseline, compared in weeks 3 and 4. Otherwise apply the M3 pivot/kill rules.
+  - *Week-7 read gate:* the day-28 read after the week-3 release, under the M5 shipping criteria. Sample: the M5 rule applies (about 260 coordinator-days per arm, assumption), with at least 50 compliance logs as the directional floor. Pass = completion ≥65%, and audit pass rate for the pilot accounts non-inferior to the pre-pilot baseline (−2 pts). Otherwise apply the M5 iterate, investigate or kill rules.
 - **B5 · Step Progress Indicator (quick win).** Ships: the dispatch workflow shows where the coordinator is, including the Assign Routes → Log Compliance Checks step, to the 3 pilot accounts, in week 2. Done when: all 3 accounts see it, and the 23-point drop (71% → 48%) is reported against the pilot baseline. Measured on: step-entry rate, Assign Routes → Log Compliance Checks (71% → 48%).
-- **Enabling work (not a backlog item; CS lead and designer, week 1).** Capture the pre-pilot baselines for the guardrails: audit pass rate, and Assign Routes completion (71%). Done before the B1a filter goes live, so the pilot can be judged against them.
+- **Enabling work (not a backlog item; CS lead and designer, week 1).** Capture the pre-pilot baselines for the guardrails: audit pass rate, and Assign Routes completion (71%). Done before the B1a release in week 3, so the pilot can be judged against them.
 
 **Milestones**
 
 - **Milestone 1:** Baselines captured for compliance completion (48%), compliance step time (14.6 min), audit pass rate, and Assign Routes completion (71%).
-- **Milestone 2:** End of the 4-week pilot. Scale if completion reaches ≥65% and guardrails hold. Kill rules are in [hypothesis-and-metrics.md](../03-analytics/hypothesis-and-metrics.md).
+- **Milestone 2:** Day-28 read at week 7 (pilot runs weeks 3–7). Scale if completion reaches ≥65% and guardrails hold. Kill rules are in [hypothesis-and-metrics.md](../03-analytics/hypothesis-and-metrics.md).
 
 ### Next
 
@@ -161,7 +161,7 @@ Nothing is skipped or invented. A check with no data in RouteLogic shows "needs 
 2. **Missing data blocks submit and is never auto-filled.** A log with an invented value is a regulatory failure. The cost is extra time on the rare missing-data case. The pilot measures how often that happens.
 
 **Evals (three targets)**
-1. **Time-on-task and completion:** median time from open to submit falls from 14.6 to ≤7.3 min, and completion rises from 48% to ≥65%, over the 4-week pilot (at least 50 logs measured).
+1. **Time-on-task and completion:** median time from open to submit falls from 14.6 to ≤7.3 min, and completion rises from 48% to ≥65%, over the 28-day test (weeks 3–7, at least 50 logs measured).
 2. **Accuracy and guardrails:** audit pass rate does not fall below its pre-pilot baseline. Assign Routes completion stays at or above 68% (71% minus 3 points).
 3. **Safety trigger:** zero logs submitted with a required check that was auto-filled, unconfirmed, or missing. Any occurrence is a blocker.
 
