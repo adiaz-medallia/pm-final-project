@@ -28,7 +28,7 @@ A pilot A/B test of the B1a one-click compliance checklist in the three pilot ac
 | Minimum Detectable Effect | +17pts (48% -> 65%) |
 | Sample size per arm | ~133 coordinator-days per arm unclustered (48% → 65%, 80% power, α = 0.05). Clustered design (assumption): ~20 workdays per coordinator, ICC 0.05 (assumed, no source yet), design effect = 1 + (20 − 1) × 0.05 = 1.95, so ~260 coordinator-days per arm. Coordinator count (confirmed assumption, 2026-12-11): ~10 eligible coordinators per pilot account (30 total, 15 per arm × 20 workdays = ~300 per arm). If fewer, extend the test or accept a directional read. Lifts below +17 pts are not detectable; they fall under Iterate. |
 | Traffic split | 50/50, randomized by coordinator within the 3 pilot accounts, via feature flag |
-| Test duration | 28 days, starting once B5 is live for both arms (week 2) and B1a v1 is ready; fixed read date at day 28, no interim peeking. Extend 2 weeks if the sample is not reached |
+| Test duration | 28 days, starting at the week-3 release, once B5 is live in both arms and B1a v1 is ready (per the roadmap); fixed read date at day 28, no interim peeking. Extend 2 weeks if the sample is not reached |
 | Significance threshold | p < 0.05 |
 
 ## Control vs. Variant
@@ -48,7 +48,7 @@ We will investigate if completion improves but a guardrail fails, override or ex
 
 We will kill if completion shows no improvement or moves negatively, and log the learning.
 
-The read date is fixed at day 28 after launch (launch once B5 is live in both arms and B1a v1 is ready). No results are reviewed before then.
+The read date is fixed at day 28 after launch (launch at the week-3 release, once B5 is live in both arms and B1a v1 is ready). No results are reviewed before then.
 
 ## Findings & decision _(after running it)_
 
