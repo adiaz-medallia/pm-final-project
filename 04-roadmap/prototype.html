@@ -24,7 +24,10 @@
   .sub { color: var(--muted); font-size: 14px; margin: 0; }
   button { font: inherit; font-size: 14px; border-radius: 8px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
   button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
-  button:disabled { background: var(--disabled); color: var(--disabled-text); border-color: var(--border); cursor: not-allowed; }
+  button:disabled { background: var(--disabled); color: var(--disabled-text); border-color: var(--border); cursor: not-allowed; pointer-events: none; }
+  .tip-wrap { position: relative; display: inline-block; }
+  .tip { display: none; position: absolute; bottom: calc(100% + 8px); right: 0; background: var(--text); color: var(--surface); font-size: 13px; padding: 6px 10px; border-radius: 8px; white-space: nowrap; z-index: 5; pointer-events: none; }
+  .tip-wrap.blocked:hover .tip { display: block; }
   button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   input[type="text"], select, textarea { font: inherit; font-size: 14px; color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; }
   textarea { width: 100%; min-height: 60px; }
@@ -89,8 +92,9 @@
     <div class="row">
       <button id="confirmAll" type="button" disabled>Confirm All</button>
       <button id="save" type="button" disabled>Save draft</button>
-      <button class="primary" id="submit" type="button" disabled>Submit log</button>
+      <span class="tip-wrap" id="submitWrap"><button class="primary" id="submit" type="button" disabled aria-describedby="submitWhy">Submit log</button><span class="tip" id="submitWhy" role="tooltip"></span></span>
     </div>
+    <p class="hint" id="submitHint" style="display: none;"></p>
     <p class="error" id="error" role="alert"></p>
   </section>
 
@@ -231,6 +235,28 @@
     $("seenHint").textContent = st.seenAll ? "Every check is on screen." : "Scroll to see every check before you can confirm.";
   }
 
+  // One short, actionable reason why Submit is disabled. Shown on hover; empty when Submit is enabled.
+  function submitWhy() {
+    if (!st.openedAt || st.submitted || !$("submit").disabled) return "";
+    const pre = prefilledLeft();
+    const needs = CHECKS.filter(c => st.checks[c.id].status === "needs" && !c.coordOnly).length;
+    const coord = CHECKS.filter(c => c.coordOnly && !resolved(c)).length;
+    if (!st.seenAll && pre > 0) return "Scroll to see every check, then Confirm All.";
+    if (pre > 0) return "Click Confirm All to confirm pre-filled checks.";
+    if (needs > 0) return `Choose a value for ${needs} needs-input check${needs > 1 ? "s" : ""}.`;
+    if (coord > 0) return `Choose Yes or No for ${coord} coordinator-only check${coord > 1 ? "s" : ""}.`;
+    return "Resolve the open checks to submit.";
+  }
+
+  // Same reason shown two ways: on hover (desktop) and as visible text (touch screens have no hover).
+  function syncSubmitTip() {
+    const why = submitWhy();
+    $("submitWhy").textContent = why;
+    $("submitWrap").classList.toggle("blocked", why !== "");
+    $("submitHint").textContent = why;
+    $("submitHint").style.display = why ? "" : "none";
+  }
+
   function update() {
     if (!st.openedAt) return;
     const left = unresolvedCount();
@@ -238,6 +264,7 @@
     $("save").disabled = st.submitted;
     $("submit").disabled = st.submitted || left > 0;
     $("error").textContent = "";
+    syncSubmitTip();
     render();
     if (!st.submitted) {
       const needs = CHECKS.filter(c => st.checks[c.id].status === "needs" && !c.coordOnly).length;
@@ -303,6 +330,7 @@
     $("submit").disabled = true;
     $("confirmAll").disabled = true;
     $("save").disabled = true;
+    syncSubmitTip();
   });
 
   $("reset").addEventListener("click", () => {
@@ -315,6 +343,7 @@
     $("save").disabled = true;
     $("submit").disabled = true;
     $("checks").innerHTML = "";
+    syncSubmitTip();
     setStatus(["Compliance: not started"]);
   });
 
