@@ -5,49 +5,140 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RouteLogic Velocity: Final Project</title>
 <style>
-  :root { --ink:#1d2433; --muted:#5b6475; --accent:#2563eb; --soft:#eef4ff; --line:#d7deea; --good:#15803d; --warn:#b45309; }
-  * { box-sizing: border-box; }
-  html, body { margin:0; height:100%; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:#f5f7fb; }
-  .deck { position:relative; width:100vw; height:100vh; overflow:hidden; }
-  .slide { position:absolute; inset:0; display:none; padding:6vh 7vw 9vh; background:#fff; flex-direction:column; justify-content:safe center; overflow-y:auto; }
-  .slide.active { display:flex; }
-  .slide > * { flex-shrink:0; }
-  h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin:0 0 .4em; line-height:1.1; }
-  h2 { font-size: clamp(1.5rem, 3.6vw, 2.2rem); margin:0 0 .6em; line-height:1.15; }
-  @media (max-width: 800px) {
-    .cols { grid-template-columns:1fr; }
-    .stats { grid-template-columns:1fr 1fr; }
-    table { display:block; overflow-x:auto; }
+  :root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-2: #7c3aed;
+    --soft: #f1f5ff;
+    --line: #e2e8f0;
+    --card: #ffffff;
   }
-  .kicker { font-size:.95rem; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); font-weight:600; margin-bottom:.6em; }
-  p, li { font-size:clamp(1rem, 1.8vw, 1.25rem); line-height:1.5; }
-  ul { padding-left:1.2em; margin:.4em 0; }
-  li { margin:.35em 0; }
-  .sub { color:var(--muted); font-size:1.2rem; }
-  .cols { display:grid; grid-template-columns:1fr 1fr; gap:3vw; }
-  .card { background:var(--soft); border-radius:12px; padding:1.4em 1.6em; }
-  .stat { font-size:3rem; font-weight:700; color:var(--accent); line-height:1; }
-  .stat-label { font-size:1rem; color:var(--muted); margin-top:.4em; }
-  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:2vw; margin-top:1.5em; }
-  table { border-collapse:collapse; width:100%; font-size:1.05rem; }
-  th, td { text-align:left; padding:.55em .7em; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { background:var(--soft); font-weight:600; }
-  .tag { display:inline-block; padding:.15em .6em; border-radius:999px; background:var(--soft); color:var(--accent); font-size:.9rem; font-weight:600; }
-  .footer { margin-top:auto; padding-top:3vh; display:flex; justify-content:space-between; gap:1em; color:var(--muted); font-size:.9rem; }
-  .nav { position:fixed; top:8px; right:12px; color:var(--muted); font-size:.8rem; user-select:none; }
-  .quote { border-left:4px solid var(--accent); padding-left:1em; font-style:italic; color:var(--muted); font-size:1.15rem; }
-  .tiny { font-size:.95rem; color:var(--muted); }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; height: 100%;
+    font-family: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: #0b1020;
+    -webkit-font-smoothing: antialiased;
+  }
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+
+  /* Slides */
+  .slide {
+    position: absolute; inset: 0;
+    display: none;
+    flex-direction: column;
+    justify-content: safe center;
+    padding: 7vh 8vw 10vh;
+    background: linear-gradient(160deg, #ffffff 0%, #f7f9ff 100%);
+    overflow-y: auto;
+    animation: fade .35s ease;
+  }
+  .slide.active { display: flex; }
+  .slide.title {
+    background: radial-gradient(1200px 700px at 90% 10%, #3b0fa3 0%, transparent 60%),
+                radial-gradient(900px 600px at 0% 100%, #1e40af 0%, transparent 55%),
+                #0b1020;
+    color: #f8fafc;
+  }
+  .slide > * { flex-shrink: 0; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  .kicker {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: .8rem; text-transform: uppercase; letter-spacing: .12em;
+    font-weight: 700; color: var(--accent);
+    background: var(--soft); padding: .35em .8em; border-radius: 999px;
+    margin-bottom: 1.1em;
+  }
+  .slide.title .kicker { background: rgba(255,255,255,.1); color: #c7d2fe; }
+
+  h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); margin: 0 0 .35em; line-height: 1.05; letter-spacing: -.02em; }
+  h2 { font-size: clamp(1.6rem, 3.8vw, 2.5rem); margin: 0 0 .7em; line-height: 1.15; letter-spacing: -.01em; }
+  p, li { font-size: clamp(1rem, 1.8vw, 1.22rem); line-height: 1.55; }
+  p { margin: .5em 0; }
+  ul { padding-left: 1.2em; margin: .4em 0; }
+  li { margin: .45em 0; }
+  li::marker { color: var(--accent); }
+  .sub { color: var(--muted); font-size: clamp(1.05rem, 2vw, 1.35rem); }
+  .slide.title .sub { color: #cbd5e1; }
+  .tiny { font-size: .95rem; color: var(--muted); }
+
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 2.2vw; margin-top: 1.2em; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 1.4em 1.6em;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(37,99,235,.18);
+  }
+  .card p:first-child { margin-top: 0; }
+  .card-title { font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); font-weight: 700; margin: 0 0 .6em; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.6vw; margin-top: 1.6em; }
+  .stat .card { height: 100%; }
+  .stat-num {
+    font-size: clamp(2rem, 4vw, 2.9rem); font-weight: 800; line-height: 1;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .stat-label { font-size: .98rem; color: var(--muted); margin-top: .55em; line-height: 1.4; }
+
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: clamp(.9rem, 1.5vw, 1.05rem); margin-top: .4em; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #fff; }
+  th, td { text-align: left; padding: .7em .9em; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  th { background: var(--soft); color: var(--accent); font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+  td:first-child { font-weight: 600; }
+
+  .quote {
+    border-left: 4px solid var(--accent);
+    padding: .3em 0 .3em 1em;
+    font-size: clamp(1.05rem, 2vw, 1.25rem);
+    color: var(--ink);
+    margin-top: 1.5em;
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: .6em; margin-top: 1.2em; }
+  .pill { padding: .55em 1em; border-radius: 999px; font-weight: 600; font-size: .95rem; background: var(--soft); color: var(--ink); }
+  .pill.good { background: #dcfce7; color: #166534; }
+  .pill.warn { background: #fef3c7; color: #92400e; }
+  .pill.bad  { background: #fee2e2; color: #991b1b; }
+
+  .footer {
+    margin-top: auto; padding-top: 3vh;
+    display: flex; justify-content: space-between; gap: 1em;
+    color: var(--muted); font-size: .9rem;
+  }
+  .slide.title .footer { color: #94a3b8; }
+
+  /* Progress + nav */
+  .progress { position: fixed; top: 0; left: 0; height: 4px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0; transition: width .3s ease; z-index: 5; }
+  .nav {
+    position: fixed; bottom: 12px; right: 14px; z-index: 5;
+    color: #475569; font-size: .8rem; user-select: none;
+    background: rgba(255,255,255,.85); padding: .35em .7em; border-radius: 999px;
+    border: 1px solid var(--line); backdrop-filter: blur(6px);
+  }
+
+  @media (max-width: 860px) {
+    .cols { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    table { display: block; overflow-x: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .slide { animation: none; } .progress { transition: none; } }
 </style>
 </head>
 <body>
+<div class="progress" id="progress"></div>
 <div class="deck" id="deck">
 
   <!-- 1. Title -->
-  <section class="slide">
+  <section class="slide title">
     <div class="kicker">Product School · Product Management Final Project</div>
     <h1>RouteLogic Velocity</h1>
     <p class="sub">One-click compliance checklist (B1a) for Fleet Coordinators</p>
-    <p style="margin-top:2em;">Single bet: a pre-filled, one-screen compliance checklist raises same-day logging from <b>48% to 65%</b> without lowering audit pass rate.</p>
+    <p style="margin-top: 2em; font-size: clamp(1.1rem, 2.2vw, 1.5rem); max-width: 34em;">Single bet: a pre-filled, one-screen compliance checklist raises same-day logging from <b>48% to 65%</b> without lowering audit pass rate.</p>
     <div class="footer"><span>Adia Diaz</span><span>Module 6 · Launch</span></div>
   </section>
 
@@ -57,10 +148,10 @@
     <h2>Coordinators are leaving RouteLogic to run the fleet</h2>
     <p>We are losing frontline usage, and our largest customer to a simpler competitor, because the time-critical work coordinators do outside the platform has become hard to do inside it.</p>
     <div class="stats">
-      <div class="card"><div class="stat">48%</div><div class="stat-label">finish compliance logging in RouteLogic</div></div>
-      <div class="card"><div class="stat">14.6 min</div><div class="stat-label">per compliance step vs. a 3-min benchmark</div></div>
-      <div class="card"><div class="stat">−12</div><div class="stat-label">coordinator NPS, down from +18</div></div>
-      <div class="card"><div class="stat">31 min</div><div class="stat-label">lost per day to workarounds, up from ~9</div></div>
+      <div class="stat"><div class="card"><div class="stat-num">48%</div><div class="stat-label">finish compliance logging in RouteLogic</div></div></div>
+      <div class="stat"><div class="card"><div class="stat-num">14.6 min</div><div class="stat-label">per compliance step vs. a 3-min benchmark</div></div></div>
+      <div class="stat"><div class="card"><div class="stat-num">−12</div><div class="stat-label">coordinator NPS, down from +18</div></div></div>
+      <div class="stat"><div class="card"><div class="stat-num">31 min</div><div class="stat-label">lost per day to workarounds, up from ~9</div></div></div>
     </div>
   </section>
 
@@ -70,7 +161,7 @@
     <h2>Research pointed to reassignment. The data pointed to compliance.</h2>
     <div class="cols">
       <div class="card">
-        <p><b>Interviews</b></p>
+        <div class="card-title">Interviews</div>
         <ul>
           <li>"I can't trust the board."</li>
           <li>"We keep a WhatsApp group as the real system."</li>
@@ -78,7 +169,7 @@
         </ul>
       </div>
       <div class="card">
-        <p><b>Funnel and CSAT</b></p>
+        <div class="card-title">Funnel and CSAT</div>
         <ul>
           <li>Assign Routes 71% → Log Compliance 48%: the largest drop.</li>
           <li>Coordinators rate Compliance 2.2 (Weak); Core Dispatch 4.1 (Strong).</li>
@@ -86,17 +177,17 @@
         </ul>
       </div>
     </div>
-    <p class="tiny" style="margin-top:1.5em;">Reassignment pain happens in WhatsApp, which we cannot measure. Compliance is measurable, so the bet moved there. The qualitative and quantitative evidence did not match for reassignment, and no interview mentioned compliance.</p>
+    <p class="tiny" style="margin-top: 1.6em;">Reassignment pain happens in WhatsApp, which we cannot measure. Compliance is measurable, so the bet moved there. The qualitative and quantitative evidence did not match for reassignment, and no interview mentioned compliance.</p>
   </section>
 
   <!-- 4. Hypothesis -->
   <section class="slide">
     <div class="kicker">M3 · Hypothesis & metrics</div>
     <h2>Hypothesis</h2>
-    <p>If coordinators get a single, pre-filled compliance screen with only the checks that apply to regional fleets, more of them will log compliance in RouteLogic the same day, lifting completion from 48% to at least 65% within 28 days.</p>
-    <div class="cols" style="margin-top:1.2em;">
-      <div class="card"><b>Primary:</b> same-day compliance completion, 48% → ≥65%</div>
-      <div class="card"><b>Guardrails:</b> audit pass rate (non-inferior, −2 pts); Assign Routes ≥68%</div>
+    <p style="font-size: clamp(1.1rem, 2.2vw, 1.45rem); line-height: 1.5;">If coordinators get a single, pre-filled compliance screen with only the checks that apply to regional fleets, more of them will log compliance in RouteLogic the same day, lifting completion from 48% to at least 65% within 28 days.</p>
+    <div class="cols">
+      <div class="card"><div class="card-title">Primary</div><p>Same-day compliance completion, 48% → ≥65%</p></div>
+      <div class="card"><div class="card-title">Guardrails</div><p>Audit pass rate (non-inferior, −2 pts); Assign Routes ≥68%</p></div>
     </div>
   </section>
 
@@ -112,7 +203,7 @@
       <li>"Needs input" and "Coordinator confirms" states block submit until filled.</li>
       <li>Submit writes the same audit record as today.</li>
     </ul>
-    <p class="tiny">Prototype: the Submit button explains why it is disabled, on hover and as visible text, so nobody blocks at that point.</p>
+    <p class="quote">Prototype: the Submit button explains why it is disabled, on hover and as visible text, so nobody blocks at that point.</p>
   </section>
 
   <!-- 6. Roadmap -->
@@ -148,14 +239,14 @@
     <h2>Launch tier M, targeted</h2>
     <div class="cols">
       <div class="card">
-        <p><b>Audience</b></p>
+        <div class="card-title">Audience</div>
         <ul>
           <li>Fleet coordinators at existing regional-fleet accounts</li>
           <li>Ops and regional managers (buyers), starting with the enterprise account evaluating a competitor</li>
         </ul>
       </div>
       <div class="card">
-        <p><b>Channels</b></p>
+        <div class="card-title">Channels</div>
         <ul>
           <li>In-app: progress indicator and first-time prompt</li>
           <li>CS-led 15-min walkthroughs and manager results reviews</li>
@@ -163,7 +254,7 @@
         </ul>
       </div>
     </div>
-    <p class="tiny" style="margin-top:1.2em;">Owners: PM (go/no-go and metrics), CS lead (walkthroughs), design lead (prompt and demo), eng lead (flag and instrumentation), support lead (briefing). No extra budget.</p>
+    <p class="tiny" style="margin-top: 1.4em;">Owners: PM (go/no-go and metrics), CS lead (walkthroughs), design lead (prompt and demo), eng lead (flag and instrumentation), support lead (briefing). No extra budget.</p>
   </section>
 
   <!-- 9. Dashboard -->
@@ -177,43 +268,78 @@
       <tr><td>Weekly active coordinators on new flow</td><td>New</td><td>≥80%</td><td>Weekly, by week 4</td></tr>
       <tr><td>Audit pass rate (guardrail)</td><td>Pre-pilot</td><td>Non-inferior (−2 pts)</td><td>Weekly</td></tr>
     </table>
-    <p><b>Double down</b> at ≥65% · <b>Iterate</b> at 55–65% · <b>Kill or pivot</b> below 55%</p>
+    <div class="pill-row">
+      <span class="pill good">Double down at ≥65%</span>
+      <span class="pill warn">Iterate at 55–65%</span>
+      <span class="pill bad">Kill or pivot below 55%</span>
+    </div>
   </section>
 
-  <!-- 10. Reflection -->
+  <!-- 10. The bet in numbers -->
+  <section class="slide">
+    <div class="kicker">The bet in numbers</div>
+    <h2>What we know, and what we still need</h2>
+    <div class="card">
+      <div class="card-title">What we know</div>
+      <ul>
+        <li><b>Build cost:</b> 2 engineers for weeks 1–3, about 6 engineer-weeks. B1a effort is 3 on a 1–5 scale.</li>
+        <li><b>Largest account at risk:</b> our biggest customer is already testing a simpler competitor, and an enterprise renewal is at risk (M1, M2).</li>
+        <li><b>Frontline voice:</b> that enterprise ops manager says frontline users "use maybe 5% of it and can't find that 5%" (M2).</li>
+        <li><b>Churn signal:</b> 4 of 5 churning accounts cite complexity as the reason (M3).</li>
+        <li><b>Lift needed:</b> +17 pts, from 48% to 65% same-day completion, in the 3 pilot accounts (M3, M5).</li>
+        <li><b>Time:</b> median compliance step from 14.6 min to ≤7.3 min (M3).</li>
+      </ul>
+    </div>
+    <div class="card" style="margin-top: 1.4em;">
+      <div class="card-title">Note: not yet sized</div>
+      <ul>
+        <li>We decided not to complete the revenue share of the at-risk account and the 3 pilot accounts, the renewal dates for those accounts, or the cost per engineer-week for the 6 engineer-weeks of build. This information was not available for this submission, so the funding test above cannot yet be evaluated.</li>
+      </ul>
+    </div>
+    <p class="quote">Funding test: the revenue a 17-point lift protects should exceed the cost of 6 engineer-weeks plus the pilot.</p>
+  </section>
+
+  <!-- 11. Reflection -->
   <section class="slide">
     <div class="kicker">Individual insights</div>
     <h2>What I learned</h2>
     <div class="cols">
-      <div class="card"><p><b>Friction</b></p><p>My first bet was reassignment. The interviews supported it, the data did not, and I moved the bet to what we can measure.</p></div>
-      <div class="card"><p><b>Learning</b></p><p>A fast flow is not enough if people don't trust it. The audit-protecting rules add seconds, and the experiment has to match the release plan.</p></div>
+      <div class="card"><div class="card-title">Friction</div><p>My first bet was reassignment. The interviews supported it, the data did not, and I moved the bet to what we can measure.</p></div>
+      <div class="card"><div class="card-title">Learning</div><p>A fast flow is not enough if people don't trust it. The audit-protecting rules add seconds, and the experiment has to match the release plan.</p></div>
     </div>
-    <p class="quote" style="margin-top:1.5em;">Aha: the 71% → 48% drop at compliance, the step the reassignment story had hidden. The pivot is still a hypothesis until the M5 read is Ship.</p>
+    <p class="quote">Aha: the 71% → 48% drop at compliance, the step the reassignment story had hidden. The pivot is still a hypothesis until the M5 read is Ship.</p>
   </section>
 
-  <!-- 11. Close -->
+  <!-- 12. Close -->
   <section class="slide">
     <div class="kicker">Next</div>
     <h2>Read at day 28 after the week-3 release</h2>
     <p>If same-day completion reaches 65% with audit pass rate held, we move to launch. If not, we iterate or kill, and log what we learned.</p>
-    <p class="tiny" style="margin-top:2em;">Repo: github.com/adiaz-medallia/pm-final-project</p>
+    <p class="tiny" style="margin-top: 2em;">Repo: github.com/adiaz-medallia/pm-final-project</p>
   </section>
 
 </div>
 <div class="nav" id="nav"></div>
 <script>
   const slides = Array.from(document.querySelectorAll('.slide'));
+  const bar = document.getElementById('progress');
   let i = 0;
   function show(n) {
     i = Math.max(0, Math.min(slides.length - 1, n));
     slides.forEach((s, k) => s.classList.toggle('active', k === i));
-    document.getElementById('nav').textContent = (i + 1) + ' / ' + slides.length + '  (← → to move)';
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    document.getElementById('nav').textContent = (i + 1) + ' / ' + slides.length + '  ·  ← → to move';
   }
   document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') show(i + 1);
-    if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(i - 1);
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
   });
-  document.addEventListener('click', e => { if (e.clientX > window.innerWidth / 2) show(i + 1); else show(i - 1); });
+  document.addEventListener('click', e => {
+    if (e.target.closest('table')) return;
+    if (e.clientX > window.innerWidth / 2) show(i + 1); else show(i - 1);
+  });
   show(0);
 </script>
 </body>
