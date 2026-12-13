@@ -24,7 +24,7 @@ This is a **template repo**. Click **Use this template → Create a new reposito
 
 ## The project in one sentence
 
-_What is your product concept, who is it for, and what's the single bet you're making?_
+Only 48% of Fleet Coordinators finish compliance logging in RouteLogic, so I'm testing a one-screen, pre-filled checklist to raise that to 65% without lowering audit pass rate.
 
 ___
 
