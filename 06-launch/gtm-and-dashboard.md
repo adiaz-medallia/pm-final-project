@@ -30,9 +30,9 @@ CS: walkthrough script, and an FAQ on what changed in compliance and why audit r
 ### Ownership, Budget & Timeline
 - **Ownership & budget:** PM (me): launch plan, go/no-go, and post-launch metrics. CS lead: account walkthroughs and the enterprise account conversation. Design lead: in-app prompt and demo video. Eng lead: feature flag rollout and metric instrumentation. Support lead: team briefing. No extra budget; the only asset gap is the demo video, covered by the Design team.
 - **Timeline:**
-  - **Phase 1, beta (weeks 1–6):** 28-day A/B test in the 3 pilot accounts, with a fixed read date. Go/no-go only if the M5 read is Ship.
-  - **Phase 2, launch (weeks 7–8):** feature flag ramps to all coordinators (25% → 100%, pausing if a guardrail moves), CS walkthroughs, in-app prompt live, enterprise account briefed first.
-  - **Phase 3, post-launch (weeks 9–12):** weekly metric review, customer story published, decision at week 12.
+  - **Phase 1, beta (weeks 1–7):** build in weeks 1–3, then a 28-day A/B test in the 3 pilot accounts from the week-3 release, with a fixed read at week 7. Go/no-go only if the M5 read is Ship.
+  - **Phase 2, launch (weeks 8–9):** feature flag ramps to all coordinators (25% → 100%, pausing if a guardrail moves), CS walkthroughs, in-app prompt live, enterprise account briefed first.
+  - **Phase 3, post-launch (weeks 10–13):** weekly metric review, customer story published, decision at week 13.
 
 ## Success dashboard
 
